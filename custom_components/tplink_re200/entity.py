@@ -10,6 +10,12 @@ from .const import DOMAIN
 from .coordinator import RE200Coordinator
 
 
+def device_url(coordinator: RE200Coordinator) -> str:
+    """Return the RE200's web UI address, preferring the IP it reports now."""
+    ip = coordinator.data.device.ip if coordinator.data else None
+    return f"http://{ip or coordinator.config_entry.data[CONF_HOST]}"
+
+
 class RE200Entity(CoordinatorEntity[RE200Coordinator]):
     """Base class for RE200 entities."""
 
@@ -27,5 +33,7 @@ class RE200Entity(CoordinatorEntity[RE200Coordinator]):
             name="TP-Link RE200",
             hw_version=device.hw_version,
             sw_version=device.sw_version,
-            configuration_url=f"http://{coordinator.config_entry.data[CONF_HOST]}",
+            # HA's device card has no IP line; model_id shows as "RE200 (<ip>)".
+            model_id=device.ip,
+            configuration_url=device_url(coordinator),
         )

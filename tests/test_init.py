@@ -43,7 +43,21 @@ async def test_device_registry(hass, setup_entry):
     assert device is not None
     assert device.manufacturer == "TP-Link"
     assert device.hw_version == "RE200 5.0"
-    assert device.configuration_url == "http://192.0.2.10"
+    # The IP the RE200 reports (not the configured host) is shown and linked.
+    assert device.model_id == "192.0.2.62"
+    assert device.configuration_url == "http://192.0.2.62"
+
+
+async def test_device_registry_follows_ip_change(hass, setup_entry, fake_router):
+    fake_router.read_text = fake_router.read_text.replace("ip 192.0.2.62", "ip 192.0.2.63", 1)
+    await setup_entry.runtime_data.coordinator.async_refresh()
+    await hass.async_block_till_done()
+    device = dr.async_get(hass).async_get_device_by_identifier(
+        ("tplink_re200", MAC), setup_entry.entry_id
+    )
+    assert device.model_id == "192.0.2.63"
+    assert device.configuration_url == "http://192.0.2.63"
+    assert _state(hass, UPDATE).attributes["release_url"] == "http://192.0.2.63"
 
 
 async def test_trackers_home(hass, setup_entry):
@@ -224,7 +238,7 @@ async def test_firmware_update_available(hass, setup_entry, hass_ws_client):
     assert state.attributes["installed_version"] == "1.0.23 Build 230418 Rel.60395n"
     assert state.attributes["latest_version"] == "1.0.50 Build 250821 Rel.58303n"
     assert state.attributes["release_summary"].startswith("Hi, a new firmware")
-    assert state.attributes["release_url"] == "http://192.0.2.10"
+    assert state.attributes["release_url"] == "http://192.0.2.62"
     assert state.attributes["device_class"] == "firmware"
     # Not installable from HA
     assert not state.attributes["supported_features"] & 1
@@ -235,6 +249,7 @@ async def test_firmware_update_available(hass, setup_entry, hass_ws_client):
     assert msg["success"]
     assert "Ethernet backhaul" in msg["result"]
     assert "2025-10-15" in msg["result"]
+    assert msg["result"].startswith("**[Install on the RE200](http://192.0.2.62)**")
 
 
 async def test_firmware_entity_ids_distinct(hass, setup_entry):

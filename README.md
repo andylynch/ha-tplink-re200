@@ -57,12 +57,12 @@ the model without logging in, then shows a "Discovered" card that asks only for 
 | sensor | Connected clients | Count of online clients. Attribute `clients`: list of `mac`, `name`, `ip`, `band` (not stored by the recorder) |
 | sensor | Firmware version | Diagnostic; the installed version |
 | sensor | Channel 2.4 GHz / 5 GHz | |
-| sensor | IP address | Diagnostic |
+| sensor | IP address | Diagnostic. The device card also shows the IP next to the model (`model_id`), and its Visit link uses it; both follow IP changes |
 | sensor | Uplink bands | Enum: none / 2.4 GHz / 5 GHz / both (block 122 `linkState`). Attribute: `high_speed_mode` |
 | switch | LED | Config; the status LED. Write verified on a real RE200 |
 | switch | Extended Wi-Fi 2.4 GHz / 5 GHz | Config; turns the extended network of that band on or off. See the note below |
 | button | Restart | Config; reboots the RE200 |
-| update | Firmware | Config; notification only (no install). Shows the latest version, summary and release notes |
+| update | Firmware | Config; notification only (no install). Shows the latest version, summary and release notes, which start with a link to the RE200's web UI for installing |
 | device_tracker | One per client behind the extender | **Disabled by default**, see below. MAC, name, IP, band; source type router |
 
 ## Device trackers
@@ -100,7 +100,8 @@ select the tracker, then enable it in its settings).
 The Firmware update entity asks the RE200 to check TP-Link's cloud for new firmware once a week
 (and once when Home Assistant starts), then shows the result and the release notes. To force a
 check, call the `homeassistant.update_entity` action on it. Installing is not supported from Home
-Assistant: upgrade from the RE200 web UI or the Tether app. A firmware upgrade could change the
+Assistant: when an update exists, the release notes start with an **Install on the RE200** link to
+the web UI (Firmware Upgrade, under System Tools); the Tether app works too. A firmware upgrade could change the
 unofficial API, so re-test the integration after upgrading.
 
 ## Limitations

@@ -7,14 +7,14 @@ from homeassistant.components.update import (
     UpdateEntity,
     UpdateEntityFeature,
 )
-from homeassistant.const import CONF_HOST, EntityCategory
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import RE200ConfigEntry
 from .api import FirmwareCheck
 from .coordinator import RE200Coordinator, RE200FirmwareCoordinator
-from .entity import RE200Entity
+from .entity import RE200Entity, device_url
 
 PARALLEL_UPDATES = 0
 
@@ -44,7 +44,6 @@ class RE200FirmwareUpdate(RE200Entity, UpdateEntity):
         super().__init__(coordinator)
         self._firmware_coordinator = firmware_coordinator
         self._attr_unique_id = f"{coordinator.data.device.mac}_firmware_update"
-        self._attr_release_url = f"http://{coordinator.config_entry.data[CONF_HOST]}"
 
     async def async_added_to_hass(self) -> None:
         """Also listen to the firmware coordinator."""
@@ -77,6 +76,11 @@ class RE200FirmwareUpdate(RE200Entity, UpdateEntity):
         return check.latest if check.update_available else self.installed_version
 
     @property
+    def release_url(self) -> str:
+        """Link to the RE200's web UI, where the update is installed."""
+        return device_url(self.coordinator)
+
+    @property
     def release_summary(self) -> str | None:
         """Return TP-Link's announcement title."""
         check = self._check
@@ -89,9 +93,13 @@ class RE200FirmwareUpdate(RE200Entity, UpdateEntity):
         check = self._check
         if check is None or not check.update_available:
             return None
-        parts = []
+        url = device_url(self.coordinator)
+        parts = [
+            f"**[Install on the RE200]({url})**: sign in and open "
+            "Firmware Upgrade (under System Tools)."
+        ]
         if check.release_date:
             parts.append(f"Release date: {check.release_date}")
         if check.release_notes:
             parts.append(check.release_notes)
-        return "\n\n".join(parts) or None
+        return "\n\n".join(parts)

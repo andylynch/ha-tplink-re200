@@ -8,11 +8,13 @@ from dataclasses import dataclass
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, Platform
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import device_registry as dr
 
 from .api import RE200Client
 from .const import DOMAIN
 from .coordinator import RE200Coordinator, RE200FirmwareCoordinator
+from .entity import device_url
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -46,6 +48,20 @@ async def async_setup_entry(hass: HomeAssistant, entry: RE200ConfigEntry) -> boo
     firmware_coordinator = RE200FirmwareCoordinator(hass, entry, client, coordinator)
     entry.runtime_data = RE200RuntimeData(client, coordinator, firmware_coordinator)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+
+    @callback
+    def _sync_device_address() -> None:
+        """Keep the IP shown on the device card current if the RE200's address changes."""
+        if not coordinator.data:
+            return
+        registry = dr.async_get(hass)
+        device = registry.async_get_device(identifiers={(DOMAIN, coordinator.data.device.mac)})
+        url = device_url(coordinator)
+        ip = coordinator.data.device.ip
+        if device and (device.model_id != ip or device.configuration_url != url):
+            registry.async_update_device(device.id, model_id=ip, configuration_url=url)
+
+    entry.async_on_unload(coordinator.async_add_listener(_sync_device_address))
     # Not awaited as part of setup: a cloud or no-internet failure must not fail the entry.
     entry.async_create_background_task(
         hass, firmware_coordinator.async_refresh(), f"{DOMAIN} first firmware check"
