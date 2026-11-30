@@ -36,6 +36,8 @@ If the password later changes, Home Assistant starts a reauth flow. The integrat
 Home Assistant discovers the RE200 by DHCP (hostname `re200*` or MAC prefix `24:2F:D0`). It checks
 the model without logging in, then shows a "Discovered" card that asks only for the password.
 
+![Discovered card in Settings → Devices & services](docs/images/discovery-card.png)
+
 - The card appears once Home Assistant sees the RE200's DHCP traffic, or its periodic network scan
   resolves the hostname. Rebooting the extender forces it.
 - Home Assistant must be on the same LAN segment as the RE200.
