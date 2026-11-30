@@ -1,0 +1,14 @@
+{
+  "domain": "tplink_re200",
+  "name": "TP-Link RE200",
+  "codeowners": [],
+  "config_flow": true,
+  "dhcp": [{"hostname": "re200*"}, {"macaddress": "242FD0*"}],
+  "documentation": "https://github.com/andylynch/ha-tplink-re200",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/andylynch/ha-tplink-re200/issues",
+  "loggers": ["tplinkrouterc6u"],
+  "requirements": ["tplinkrouterc6u==5.43.0"],
+  "version": "0.1.0"
+}

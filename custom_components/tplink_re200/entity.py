@@ -1,0 +1,31 @@
+"""Base entity for the TP-Link RE200."""
+
+from __future__ import annotations
+
+from homeassistant.const import CONF_HOST
+from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, DeviceInfo
+from homeassistant.helpers.update_coordinator import CoordinatorEntity
+
+from .const import DOMAIN
+from .coordinator import RE200Coordinator
+
+
+class RE200Entity(CoordinatorEntity[RE200Coordinator]):
+    """Base class for RE200 entities."""
+
+    _attr_has_entity_name = True
+
+    def __init__(self, coordinator: RE200Coordinator) -> None:
+        """Initialise the entity."""
+        super().__init__(coordinator)
+        device = coordinator.data.device
+        self._attr_device_info = DeviceInfo(
+            connections={(CONNECTION_NETWORK_MAC, device.mac)},
+            identifiers={(DOMAIN, device.mac)},
+            manufacturer="TP-Link",
+            model="RE200",
+            name="TP-Link RE200",
+            hw_version=device.hw_version,
+            sw_version=device.sw_version,
+            configuration_url=f"http://{coordinator.config_entry.data[CONF_HOST]}",
+        )
