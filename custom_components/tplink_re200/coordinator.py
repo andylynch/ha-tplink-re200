@@ -12,8 +12,9 @@ from .api import FirmwareCheck, RE200AuthError, RE200Client, RE200Data, RE200Err
 from .const import DOMAIN, FIRMWARE_SCAN_INTERVAL, SCAN_INTERVAL
 
 if TYPE_CHECKING:
-    from homeassistant.config_entries import ConfigEntry
     from homeassistant.core import HomeAssistant
+
+    from . import RE200ConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -21,9 +22,11 @@ _LOGGER = logging.getLogger(__name__)
 class RE200Coordinator(DataUpdateCoordinator[RE200Data]):
     """Polls the RE200 every minute."""
 
-    config_entry: ConfigEntry
+    config_entry: RE200ConfigEntry
 
-    def __init__(self, hass: HomeAssistant, config_entry: ConfigEntry, client: RE200Client) -> None:
+    def __init__(
+        self, hass: HomeAssistant, config_entry: RE200ConfigEntry, client: RE200Client
+    ) -> None:
         """Initialise the coordinator."""
         super().__init__(
             hass,
@@ -38,20 +41,26 @@ class RE200Coordinator(DataUpdateCoordinator[RE200Data]):
         try:
             return await self.hass.async_add_executor_job(self.client.fetch)
         except RE200AuthError as err:
-            raise ConfigEntryAuthFailed(str(err)) from err
+            raise ConfigEntryAuthFailed(
+                translation_domain=DOMAIN, translation_key="auth_failed"
+            ) from err
         except RE200Error as err:
-            raise UpdateFailed(f"Error communicating with RE200: {err}") from err
+            raise UpdateFailed(
+                translation_domain=DOMAIN,
+                translation_key="update_failed",
+                translation_placeholders={"error": str(err)},
+            ) from err
 
 
 class RE200FirmwareCoordinator(DataUpdateCoordinator[FirmwareCheck]):
     """Asks the RE200 to check for new firmware once a week."""
 
-    config_entry: ConfigEntry
+    config_entry: RE200ConfigEntry
 
     def __init__(
         self,
         hass: HomeAssistant,
-        config_entry: ConfigEntry,
+        config_entry: RE200ConfigEntry,
         client: RE200Client,
         main: RE200Coordinator,
     ) -> None:
@@ -71,6 +80,12 @@ class RE200FirmwareCoordinator(DataUpdateCoordinator[FirmwareCheck]):
         try:
             return await self.hass.async_add_executor_job(self.client.check_firmware, installed)
         except RE200AuthError as err:
-            raise ConfigEntryAuthFailed(str(err)) from err
+            raise ConfigEntryAuthFailed(
+                translation_domain=DOMAIN, translation_key="auth_failed"
+            ) from err
         except RE200Error as err:
-            raise UpdateFailed(f"Error checking RE200 firmware: {err}") from err
+            raise UpdateFailed(
+                translation_domain=DOMAIN,
+                translation_key="firmware_check_failed",
+                translation_placeholders={"error": str(err)},
+            ) from err

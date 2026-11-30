@@ -19,6 +19,9 @@
         "description": "A TP-Link RE200 was found at {host}. Enter its web UI password to add it. If the RE200 is bound to a TP-Link ID, the password is your TP-Link ID password.",
         "data": {
           "password": "Password"
+        },
+        "data_description": {
+          "password": "Web UI password (the TP-Link ID password if the extender is bound to a TP-Link ID)"
         }
       },
       "reauth_confirm": {
@@ -26,6 +29,19 @@
         "description": "The password for the RE200 at {host} was rejected. Enter the current password. If the RE200 is bound to a TP-Link ID, this is the TP-Link ID password.",
         "data": {
           "password": "Password"
+        },
+        "data_description": {
+          "password": "The current web UI password (the TP-Link ID password if the extender is bound to a TP-Link ID)"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure the RE200",
+        "description": "Change the address of the RE200. The stored password is used to check that the new address is the same extender.",
+        "data": {
+          "host": "Host"
+        },
+        "data_description": {
+          "host": "New IP address or hostname of the RE200"
         }
       }
     },
@@ -37,25 +53,51 @@
     "abort": {
       "not_re200": "The discovered device is not a TP-Link RE200",
       "already_configured": "This RE200 is already configured",
-      "reauth_successful": "Re-authentication was successful"
+      "reauth_successful": "Re-authentication was successful",
+      "reconfigure_successful": "Reconfiguration was successful",
+      "unique_id_mismatch": "The device at that address is a different RE200"
     }
   },
   "entity": {
     "binary_sensor": {
-      "gateway_link": { "name": "Gateway link" },
-      "uplink_2g": { "name": "Uplink 2.4 GHz" },
-      "uplink_5g": { "name": "Uplink 5 GHz" }
+      "gateway_link": {
+        "name": "Gateway link"
+      },
+      "uplink_2g": {
+        "name": "Uplink 2.4 GHz"
+      },
+      "uplink_5g": {
+        "name": "Uplink 5 GHz"
+      }
     },
     "sensor": {
-      "uplink_signal_2g": { "name": "Uplink signal 2.4 GHz" },
-      "uplink_signal_5g": { "name": "Uplink signal 5 GHz" },
-      "uplink_bars_2g": { "name": "Uplink signal bars 2.4 GHz" },
-      "uplink_bars_5g": { "name": "Uplink signal bars 5 GHz" },
-      "connected_clients": { "name": "Connected clients" },
-      "firmware_version": { "name": "Firmware version" },
-      "channel_2g": { "name": "Channel 2.4 GHz" },
-      "channel_5g": { "name": "Channel 5 GHz" },
-      "ip_address": { "name": "IP address" },
+      "uplink_signal_2g": {
+        "name": "Uplink signal 2.4 GHz"
+      },
+      "uplink_signal_5g": {
+        "name": "Uplink signal 5 GHz"
+      },
+      "uplink_bars_2g": {
+        "name": "Uplink signal bars 2.4 GHz"
+      },
+      "uplink_bars_5g": {
+        "name": "Uplink signal bars 5 GHz"
+      },
+      "connected_clients": {
+        "name": "Connected clients"
+      },
+      "firmware_version": {
+        "name": "Firmware version"
+      },
+      "channel_2g": {
+        "name": "Channel 2.4 GHz"
+      },
+      "channel_5g": {
+        "name": "Channel 5 GHz"
+      },
+      "ip_address": {
+        "name": "IP address"
+      },
       "uplink_bands": {
         "name": "Uplink bands",
         "state": {
@@ -67,17 +109,34 @@
       }
     },
     "switch": {
-      "led": { "name": "LED" },
-      "extended_wifi_2g": { "name": "Extended Wi-Fi 2.4 GHz" },
-      "extended_wifi_5g": { "name": "Extended Wi-Fi 5 GHz" }
+      "led": {
+        "name": "LED"
+      },
+      "extended_wifi_2g": {
+        "name": "Extended Wi-Fi 2.4 GHz"
+      },
+      "extended_wifi_5g": {
+        "name": "Extended Wi-Fi 5 GHz"
+      }
     },
     "update": {
-      "firmware": { "name": "Firmware" }
+      "firmware": {
+        "name": "Firmware"
+      }
     }
   },
   "exceptions": {
     "write_failed": {
       "message": "Could not change the setting on the RE200: {error}"
+    },
+    "update_failed": {
+      "message": "Error communicating with the RE200: {error}"
+    },
+    "firmware_check_failed": {
+      "message": "Error checking the RE200 for new firmware: {error}"
+    },
+    "auth_failed": {
+      "message": "The RE200 rejected the password"
     }
   }
 }

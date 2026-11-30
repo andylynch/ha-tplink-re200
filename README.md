@@ -42,6 +42,8 @@ the model without logging in, then shows a "Discovered" card that asks only for 
   resolves the hostname. Rebooting the extender forces it.
 - Home Assistant must be on the same LAN segment as the RE200.
 - Adding it manually via "Add integration" still works.
+- If the extender's address changes, use *Reconfigure* on the integration to change the host (the
+  device must be the same RE200).
 - If an already configured RE200 gets a new IP address, discovery updates the stored host.
 
 ## Entities
@@ -52,7 +54,7 @@ the model without logging in, then shows a "Discovered" card that asks only for 
 | binary_sensor | Uplink 2.4 GHz / 5 GHz | Connected |
 | sensor | Uplink signal 2.4 GHz / 5 GHz | Raw web UI scale, 0 to ~60. **Not dBm.** Attributes: `ssid`, `bssid` |
 | sensor | Uplink signal bars 2.4 GHz / 5 GHz | 0 to 5, using the web UI thresholds (>0 / 15 / 25 / 35 / 45) |
-| sensor | Connected clients | Count |
+| sensor | Connected clients | Count of online clients. Attribute `clients`: list of `mac`, `name`, `ip`, `band` (not stored by the recorder) |
 | sensor | Firmware version | Diagnostic; the installed version |
 | sensor | Channel 2.4 GHz / 5 GHz | |
 | sensor | IP address | Diagnostic |
@@ -61,7 +63,24 @@ the model without logging in, then shows a "Discovered" card that asks only for 
 | switch | Extended Wi-Fi 2.4 GHz / 5 GHz | Config; turns the extended network of that band on or off. See the note below |
 | button | Restart | Config; reboots the RE200 |
 | update | Firmware | Config; notification only (no install). Shows the latest version, summary and release notes |
-| device_tracker | One per client behind the extender | MAC, name, IP, band; source type router |
+| device_tracker | One per client behind the extender | **Disabled by default**, see below. MAC, name, IP, band; source type router |
+
+## Device trackers
+
+One tracker is created per client the extender has seen, but they are **disabled by default**
+(Home Assistant's default for scanner trackers: most network clients are not worth tracking).
+Enable the clients you want in *Settings > Devices & services > Entities* (show disabled entities,
+select the tracker, then enable it in its settings).
+
+- Each tracker is attached to a device for the client, found by its MAC address and named after
+  the client (or its MAC if the RE200 reports no name). If another integration already knows the
+  device, the tracker joins it.
+- Duplicates: a phone or laptop may already have a tracker from the companion app or from your main
+  router's integration. Pick one source per device, or use a person entity with several trackers.
+- An RE200 tracker is `not_home` whenever the client is not connected to *this* extender, including
+  when it roams to another access point. Do not use it alone for presence detection.
+- Home Assistant 2026.11 or newer is required for the device link; the minimum in `hacs.json` is
+  2026.11.0.
 
 ## Controls
 
@@ -108,6 +127,10 @@ Built on [tplinkrouterc6u](https://github.com/AlexandrErohin/TP-Link-Archer-C6U)
 ```sh
 python3.14 -m venv .venv && .venv/bin/pip install -r requirements_test.txt && .venv/bin/pytest
 ```
+
+The library's handled HTTP errors (for example the 401 when a browser takes the RE200's single
+admin session) are logged at debug level (logger `tplinkrouterc6u`); failures that persist surface
+through the normal Home Assistant update-failed messages.
 
 Fixtures in `tests/fixtures` are recorded from a real RE200 with secrets redacted and client
 MACs and names anonymised.

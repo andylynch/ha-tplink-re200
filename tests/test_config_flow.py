@@ -173,3 +173,66 @@ async def test_dhcp_mac_mismatch_uses_device_mac(hass, fake_router):
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "already_configured"
     assert entry.data[CONF_HOST] == DHCP.ip
+
+
+async def test_reconfigure_host(hass, fake_router, mock_entry):
+    mock_entry.add_to_hass(hass)
+    result = await mock_entry.start_reconfigure_flow(hass)
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "reconfigure"
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_HOST: " 192.0.2.77 "}
+    )
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reconfigure_successful"
+    assert mock_entry.data[CONF_HOST] == "192.0.2.77"
+    assert mock_entry.data[CONF_PASSWORD] == "secret"
+    assert mock_entry.title == "RE200 (192.0.2.77)"
+    assert fake_router.instances[-1].host == "http://192.0.2.77"
+    assert fake_router.instances[-1].password == "secret"
+    await hass.async_block_till_done()
+
+
+async def test_reconfigure_keeps_custom_title(hass, fake_router, mock_entry):
+    mock_entry.add_to_hass(hass)
+    hass.config_entries.async_update_entry(mock_entry, title="Landing extender")
+    result = await mock_entry.start_reconfigure_flow(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_HOST: "192.0.2.77"}
+    )
+    assert result["reason"] == "reconfigure_successful"
+    assert mock_entry.title == "Landing extender"
+    await hass.async_block_till_done()
+
+
+async def test_reconfigure_errors_then_success(hass, fake_router, mock_entry):
+    mock_entry.add_to_hass(hass)
+    result = await mock_entry.start_reconfigure_flow(hass)
+    for err, key in ((_conn_err(), "cannot_connect"), (_http_401(), "invalid_auth")):
+        fake_router.authorize_errors = [err]
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_HOST: "192.0.2.77"}
+        )
+        assert result["type"] is FlowResultType.FORM
+        assert result["errors"] == {"base": key}
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_HOST: "192.0.2.77"}
+    )
+    assert result["reason"] == "reconfigure_successful"
+    await hass.async_block_till_done()
+
+
+async def test_reconfigure_different_device_aborts(hass, fake_router, mock_entry):
+    other = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id="aa:bb:cc:dd:ee:ff",
+        data={CONF_HOST: "192.0.2.10", CONF_PASSWORD: "secret"},
+    )
+    other.add_to_hass(hass)
+    result = await other.start_reconfigure_flow(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_HOST: "192.0.2.77"}
+    )
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "unique_id_mismatch"
+    assert other.data[CONF_HOST] == "192.0.2.10"

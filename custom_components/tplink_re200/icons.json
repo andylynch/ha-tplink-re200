@@ -1,0 +1,46 @@
+{
+  "entity": {
+    "sensor": {
+      "uplink_signal_2g": { "default": "mdi:wifi" },
+      "uplink_signal_5g": { "default": "mdi:wifi" },
+      "uplink_bars_2g": {
+        "default": "mdi:wifi-strength-4",
+        "range": {
+          "0": "mdi:wifi-strength-outline",
+          "1": "mdi:wifi-strength-1",
+          "2": "mdi:wifi-strength-2",
+          "3": "mdi:wifi-strength-3",
+          "4": "mdi:wifi-strength-4"
+        }
+      },
+      "uplink_bars_5g": {
+        "default": "mdi:wifi-strength-4",
+        "range": {
+          "0": "mdi:wifi-strength-outline",
+          "1": "mdi:wifi-strength-1",
+          "2": "mdi:wifi-strength-2",
+          "3": "mdi:wifi-strength-3",
+          "4": "mdi:wifi-strength-4"
+        }
+      },
+      "channel_2g": { "default": "mdi:radio-tower" },
+      "channel_5g": { "default": "mdi:radio-tower" },
+      "uplink_bands": { "default": "mdi:swap-vertical-bold" },
+      "connected_clients": { "default": "mdi:devices" }
+    },
+    "switch": {
+      "led": {
+        "default": "mdi:led-off",
+        "state": { "on": "mdi:led-on", "off": "mdi:led-off" }
+      },
+      "extended_wifi_2g": {
+        "default": "mdi:wifi-off",
+        "state": { "on": "mdi:wifi", "off": "mdi:wifi-off" }
+      },
+      "extended_wifi_5g": {
+        "default": "mdi:wifi-off",
+        "state": { "on": "mdi:wifi", "off": "mdi:wifi-off" }
+      }
+    }
+  }
+}

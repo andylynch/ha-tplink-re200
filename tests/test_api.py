@@ -376,3 +376,46 @@ def test_library_401_on_read_is_client_exception() -> None:
     router._session.post.return_value = resp  # noqa: SLF001
     with pytest.raises(ClientException):
         router.request(2, 0, True, data="x")
+
+
+def test_library_logger_downgrades_errors(fake_router, caplog):
+    import logging
+
+    RE200Client("192.0.2.10", "pw")
+    logger = fake_router.instances[0].logger
+    assert logger is not None
+    with caplog.at_level(logging.DEBUG, logger="tplinkrouterc6u"):
+        logger.error("Network error: boom")
+        logger.warning("kept")
+    records = [r for r in caplog.records if r.name == "tplinkrouterc6u"]
+    assert [(r.levelno, r.getMessage()) for r in records] == [
+        (logging.DEBUG, "Network error: boom"),
+        (logging.WARNING, "kept"),
+    ]
+
+
+def test_real_library_http_error_not_logged_at_error(caplog):
+    """The library's handled "Network error" must not produce an ERROR line."""
+    import logging
+    from unittest.mock import patch
+
+    client = RE200Client("192.0.2.10", "pw")
+    with (
+        caplog.at_level(logging.DEBUG),
+        patch("requests.adapters.HTTPAdapter.send", side_effect=RequestsConnectionError("boom")),
+        pytest.raises(ClientException),
+    ):
+        client._router.request(7, 1)
+    assert not [r for r in caplog.records if r.levelno >= logging.ERROR]
+    assert any(
+        r.levelno == logging.DEBUG and "Network error" in r.getMessage() for r in caplog.records
+    )
+
+
+def test_login_raw_requests_error_is_connection_error(fake_router):
+    from requests import ConnectionError as ReqConnErr
+
+    client = RE200Client("192.0.2.10", "pw")
+    fake_router.authorize_errors = [ReqConnErr("no route")]
+    with pytest.raises(RE200ConnectionError):
+        client.login()

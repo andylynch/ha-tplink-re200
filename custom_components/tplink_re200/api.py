@@ -19,6 +19,32 @@ from tplinkrouterc6u.common.exception import ClientException
 
 _LOGGER = logging.getLogger(__name__)
 
+
+class QuietLibraryLogger(logging.LoggerAdapter):
+    """Logger for tplinkrouterc6u that reports its handled errors at DEBUG.
+
+    The library logs every HTTP error at ERROR, including the routine 401 when the
+    RE200's single admin session was taken (e.g. by a browser). RE200Client recovers
+    from those by logging in again, and failures that persist surface through the
+    coordinator (UpdateFailed) or a HomeAssistantError, so the library's own ERROR
+    lines would only be noise. The library needs *a* logger: with None it crashes.
+    """
+
+    def error(self, msg: object, *args: Any, **kwargs: Any) -> None:
+        """Downgrade to DEBUG."""
+        self.debug(msg, *args, **kwargs)
+
+    def exception(self, msg: object, *args: Any, **kwargs: Any) -> None:  # type: ignore[override]
+        """Downgrade to DEBUG (keeping the traceback)."""
+        kwargs.setdefault("exc_info", True)
+        self.debug(msg, *args, **kwargs)
+
+
+def library_logger() -> logging.LoggerAdapter:
+    """Return the logger handed to the library (named as in manifest `loggers`)."""
+    return QuietLibraryLogger(logging.getLogger("tplinkrouterc6u"), {})
+
+
 _T = TypeVar("_T")
 
 READ_REQUEST = (
@@ -350,7 +376,9 @@ class RE200Client:
         self._host = host
         # Pass a logger: without one the library crashes (AttributeError on None)
         # while reporting HTTP errors, which hides 401s from the re-login logic.
-        self._router = TplinkRE330Router(f"http://{host}", password, logger=_LOGGER, timeout=10)
+        self._router = TplinkRE330Router(
+            f"http://{host}", password, logger=library_logger(), timeout=10
+        )
         self._logged_in = False
         # One session, several coordinators: never interleave requests.
         self._lock = threading.Lock()
@@ -366,6 +394,10 @@ class RE200Client:
         except ClientException as err:
             self._logged_in = False
             raise _map_exception(err) from err
+        except requests.RequestException as err:
+            # The library does not wrap its first request (session init).
+            self._logged_in = False
+            raise RE200ConnectionError(str(err)) from err
         self._logged_in = True
 
     def logout(self) -> None:

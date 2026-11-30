@@ -48,6 +48,9 @@ BINARY_SENSORS: tuple[RE200BinarySensorDescription, ...] = (
 )
 
 
+PARALLEL_UPDATES = 0
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: RE200ConfigEntry,

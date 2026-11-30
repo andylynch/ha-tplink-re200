@@ -30,6 +30,15 @@ class RE200SensorDescription(SensorEntityDescription):
     attrs_fn: Callable[[RE200Data], dict[str, Any]] | None = None
 
 
+def _clients_attrs(data: RE200Data) -> dict[str, Any]:
+    """List the online clients (excluded from the recorder: it changes and is large)."""
+    online = sorted(
+        (c for c in data.clients.values() if c.online),
+        key=lambda c: ((c.name or "").lower(), c.mac),
+    )
+    return {"clients": [{"mac": c.mac, "name": c.name, "ip": c.ip, "band": c.band} for c in online]}
+
+
 def _uplink_attrs(band: str) -> Callable[[RE200Data], dict[str, Any]]:
     return lambda d: {"ssid": d.uplinks[band].ssid, "bssid": d.uplinks[band].bssid}
 
@@ -39,7 +48,6 @@ def _band_sensors(band: str) -> tuple[RE200SensorDescription, ...]:
         RE200SensorDescription(
             key=f"uplink_signal_{band}",
             translation_key=f"uplink_signal_{band}",
-            icon="mdi:wifi",
             state_class=SensorStateClass.MEASUREMENT,
             value_fn=lambda d: d.uplinks[band].signal,
             attrs_fn=_uplink_attrs(band),
@@ -47,14 +55,12 @@ def _band_sensors(band: str) -> tuple[RE200SensorDescription, ...]:
         RE200SensorDescription(
             key=f"uplink_bars_{band}",
             translation_key=f"uplink_bars_{band}",
-            icon="mdi:wifi-strength-4",
             state_class=SensorStateClass.MEASUREMENT,
             value_fn=lambda d: d.uplinks[band].signal_bars,
         ),
         RE200SensorDescription(
             key=f"channel_{band}",
             translation_key=f"channel_{band}",
-            icon="mdi:radio-tower",
             entity_category=EntityCategory.DIAGNOSTIC,
             value_fn=lambda d: d.uplinks[band].channel,
         ),
@@ -75,7 +81,6 @@ SENSORS: tuple[RE200SensorDescription, ...] = (
     RE200SensorDescription(
         key="uplink_bands",
         translation_key="uplink_bands",
-        icon="mdi:swap-vertical-bold",
         device_class=SensorDeviceClass.ENUM,
         options=list(UPLINK_BAND_STATES.values()),
         value_fn=lambda d: UPLINK_BAND_STATES.get(d.uplink_bands) if d.uplink_bands else None,
@@ -84,9 +89,9 @@ SENSORS: tuple[RE200SensorDescription, ...] = (
     RE200SensorDescription(
         key="connected_clients",
         translation_key="connected_clients",
-        icon="mdi:devices",
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda d: sum(1 for c in d.clients.values() if c.online),
+        attrs_fn=_clients_attrs,
     ),
     RE200SensorDescription(
         key="firmware",
@@ -103,6 +108,9 @@ SENSORS: tuple[RE200SensorDescription, ...] = (
 )
 
 
+PARALLEL_UPDATES = 0
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: RE200ConfigEntry,
@@ -117,6 +125,8 @@ class RE200Sensor(RE200Entity, SensorEntity):
     """An RE200 sensor."""
 
     entity_description: RE200SensorDescription
+    # The client list changes constantly and is large: keep it out of the database.
+    _unrecorded_attributes = frozenset({"clients"})
 
     def __init__(self, coordinator: RE200Coordinator, description: RE200SensorDescription) -> None:
         """Initialise the sensor."""

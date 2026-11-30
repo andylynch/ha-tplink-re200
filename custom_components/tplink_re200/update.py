@@ -12,8 +12,11 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import RE200ConfigEntry
+from .api import FirmwareCheck
 from .coordinator import RE200Coordinator, RE200FirmwareCoordinator
 from .entity import RE200Entity
+
+PARALLEL_UPDATES = 0
 
 
 async def async_setup_entry(
@@ -55,7 +58,7 @@ class RE200FirmwareUpdate(RE200Entity, UpdateEntity):
         self.async_write_ha_state()
 
     @property
-    def _check(self):
+    def _check(self) -> FirmwareCheck | None:
         return self._firmware_coordinator.data
 
     @property

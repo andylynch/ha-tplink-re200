@@ -12,6 +12,8 @@ from .coordinator import RE200Coordinator
 from .entity import RE200Entity
 from .switch import async_write
 
+PARALLEL_UPDATES = 1
+
 
 async def async_setup_entry(
     hass: HomeAssistant,

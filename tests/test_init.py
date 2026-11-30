@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import pytest
+from awesomeversion import AwesomeVersion
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import STATE_OFF, STATE_ON
+from homeassistant.const import STATE_OFF, STATE_ON, __version__
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
-from .conftest import MAC
+from .conftest import MAC, enable_trackers
 from .test_api import _http_401
 
 
@@ -34,8 +37,6 @@ async def test_sensors(hass, setup_entry):
 
 
 async def test_device_registry(hass, setup_entry):
-    from homeassistant.helpers import device_registry as dr
-
     device = dr.async_get(hass).async_get_device_by_identifier(
         ("tplink_re200", MAC), setup_entry.entry_id
     )
@@ -58,6 +59,95 @@ async def test_trackers_home(hass, setup_entry):
     entry = registry.async_get("device_tracker.laptop")
     assert entry is not None
     assert entry.disabled_by is None
+
+
+async def test_trackers_disabled_by_default(hass, mock_entry, fake_router):
+    mock_entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(mock_entry.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert hass.states.async_all("device_tracker") == []
+    entries = [
+        e
+        for e in er.async_entries_for_config_entry(er.async_get(hass), mock_entry.entry_id)
+        if e.domain == "device_tracker"
+    ]
+    assert len(entries) == 3
+    assert all(e.disabled_by is er.RegistryEntryDisabler.INTEGRATION for e in entries)
+    # The other entities are unaffected.
+    assert _state(hass, "sensor.tp_link_re200_connected_clients").state == "3"
+
+
+needs_scanner_devices = pytest.mark.skipif(
+    AwesomeVersion(__version__) < "2026.11.0",
+    reason="ScannerEntity only creates its device from device_info since HA 2026.11",
+)
+
+
+@needs_scanner_devices
+async def test_tracker_devices_named_after_client(hass, setup_entry):
+    devices = dr.async_get(hass)
+    registry = er.async_get(hass)
+    for entity_id, name in (
+        ("device_tracker.laptop", "Laptop"),
+        ("device_tracker.phone", "Phone"),
+        ("device_tracker.anonymous", "ANONYMOUS"),
+    ):
+        entity = registry.async_get(entity_id)
+        assert entity is not None and entity.device_id is not None, entity_id
+        assert devices.async_get(entity.device_id).name == name
+
+
+@needs_scanner_devices
+async def test_tracker_device_for_nameless_client_uses_mac(hass, mock_entry, fake_router):
+    fake_router.read_text = fake_router.read_text.replace(
+        "ip 3 0.0.0.0", "ip 3 192.0.2.77", 1
+    ).replace("mac 3 00-00-00-00-00-00", "mac 3 02-00-00-00-00-09", 1)
+    mock_entry.add_to_hass(hass)
+    enable_trackers(hass, mock_entry, fake_router)
+    await hass.config_entries.async_setup(mock_entry.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    devices = dr.async_get(hass).async_get_devices(
+        connections={(dr.CONNECTION_NETWORK_MAC, "02:00:00:00:00:09")}
+    )
+    assert [d.name for d in devices] == ["02:00:00:00:00:09"]
+
+
+async def test_connected_clients_attribute(hass, setup_entry):
+    state = _state(hass, "sensor.tp_link_re200_connected_clients")
+    clients = state.attributes["clients"]
+    assert len(clients) == 3
+    assert set(clients[0]) == {"mac", "name", "ip", "band"}
+    keys = [((c["name"] or "").lower(), c["mac"]) for c in clients]
+    assert keys == sorted(keys)
+    assert {c["name"] for c in clients} == {"Laptop", "Phone", "ANONYMOUS"}
+    laptop = next(c for c in clients if c["name"] == "Laptop")
+    assert laptop["ip"] == "192.0.2.228"
+    assert laptop["band"] == "5 GHz"
+
+
+async def test_connected_clients_excludes_offline(hass, setup_entry, fake_router):
+    fake_router.read_text = fake_router.read_text.replace("online 0 1\r\n", "online 0 0\r\n", 1)
+    await _poll(hass, setup_entry)
+    state = _state(hass, "sensor.tp_link_re200_connected_clients")
+    assert state.state == "2"
+    assert len(state.attributes["clients"]) == 2
+
+
+def test_clients_attribute_not_recorded():
+    from custom_components.tplink_re200.sensor import RE200Sensor
+
+    assert "clients" in RE200Sensor._unrecorded_attributes
+    assert "clients" in RE200Sensor._Entity__combined_unrecorded_attributes
+
+
+async def test_icons_translations(hass, setup_entry):
+    from homeassistant.helpers.icon import async_get_icons
+
+    icons = (await async_get_icons(hass, "entity", ["tplink_re200"]))["tplink_re200"]
+    assert icons["switch"]["led"]["state"] == {"on": "mdi:led-on", "off": "mdi:led-off"}
+    assert icons["switch"]["extended_wifi_5g"]["state"]["off"] == "mdi:wifi-off"
+    assert icons["sensor"]["uplink_signal_2g"]["default"] == "mdi:wifi"
+    assert icons["sensor"]["uplink_bars_5g"]["range"]["0"]
 
 
 async def _poll(hass, entry):
@@ -86,7 +176,14 @@ async def test_new_client_added_dynamically(hass, setup_entry, fake_router):
         "ip 3 0.0.0.0", "ip 3 192.0.2.77", 1
     ).replace("mac 3 00-00-00-00-00-00", "mac 3 02-00-00-00-00-09", 1)
     await _poll(hass, setup_entry)
-    assert len(hass.states.async_all("device_tracker")) == 4
+    # The new client gets a tracker too, disabled by default like any other new one.
+    entries = [
+        e
+        for e in er.async_entries_for_config_entry(er.async_get(hass), setup_entry.entry_id)
+        if e.domain == "device_tracker"
+    ]
+    assert len(entries) == 4
+    assert len(hass.states.async_all("device_tracker")) == 3
 
 
 async def test_auth_failure_starts_reauth(hass, setup_entry, fake_router):
@@ -184,3 +281,19 @@ async def test_firmware_refresh_later_updates_entity(hass, mock_entry, fake_rout
     fake_router.fw_reads = [read_fixture("fw_available.txt")]
     await _fw_poll(hass, mock_entry)
     assert _state(hass, UPDATE).state == STATE_ON
+
+
+async def test_update_failure_is_translated(hass, setup_entry, fake_router):
+    from homeassistant.helpers.update_coordinator import UpdateFailed
+
+    from .test_api import _conn_err
+
+    coordinator = setup_entry.runtime_data.coordinator
+    fake_router.post_errors = [_conn_err(), _conn_err()]
+    fake_router.authorize_errors = [_conn_err()]
+    await coordinator.async_refresh()
+    assert coordinator.last_update_success is False
+    err = coordinator.last_exception
+    assert isinstance(err, UpdateFailed)
+    assert err.translation_key == "update_failed"
+    assert err.translation_domain == "tplink_re200"

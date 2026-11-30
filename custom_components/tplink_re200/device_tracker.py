@@ -14,6 +14,8 @@ from . import RE200ConfigEntry
 from .api import Client
 from .coordinator import RE200Coordinator
 
+PARALLEL_UPDATES = 0
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -37,24 +39,26 @@ async def async_setup_entry(
 
 
 class RE200ClientTracker(CoordinatorEntity[RE200Coordinator], ScannerEntity):
-    """A client seen by the extender."""
+    """A client seen by the extender.
+
+    Disabled by default (ScannerEntity's default): most network clients are not worth
+    tracking, so users enable the ones they want.
+    """
 
     _attr_source_type = SourceType.ROUTER
-    _attr_entity_registry_enabled_default = True
 
     def __init__(self, coordinator: RE200Coordinator, mac: str) -> None:
         """Initialise the tracker."""
         super().__init__(coordinator)
         self._mac = mac
         self._attr_mac_address = mac
-        # Link to (or create) the client's device by MAC, as HA requires for routers.
-        self._attr_device_info = DeviceInfo(connections={(CONNECTION_NETWORK_MAC, mac)})
         self._last: Client | None = coordinator.data.clients.get(mac)
-
-    @property
-    def entity_registry_enabled_default(self) -> bool:
-        """Always enable (ScannerEntity defaults to disabled for unknown MACs)."""
-        return True
+        # Link to (or create) the client's device by MAC, as HA 2026.11+ requires for
+        # scanner trackers. Name it after the client, else HA names a new device after the
+        # config entry. (HA 2026.10 ignores this: its ScannerEntity.device_info is final.)
+        self._attr_device_info = DeviceInfo(
+            connections={(CONNECTION_NETWORK_MAC, mac)}, name=self.name
+        )
 
     @property
     def _client(self) -> Client | None:

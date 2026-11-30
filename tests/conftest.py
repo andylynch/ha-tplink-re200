@@ -9,8 +9,10 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 from homeassistant.const import CONF_HOST, CONF_PASSWORD
+from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from custom_components.tplink_re200.api import build_data
 from custom_components.tplink_re200.const import DOMAIN
 
 LOGIN_CHALLENGE = "00007\r\n00003\r\n00001\r\nsalt\r\ntable\r\n00000"
@@ -54,6 +56,7 @@ class FakeRouter:
     def __init__(self, host, password, username="admin", **kwargs):
         self.host = host
         self.password = password
+        self.logger = kwargs.get("logger")
         self.authorize_calls = 0
         self.logout_calls = 0
         FakeRouter.instances.append(self)
@@ -141,10 +144,29 @@ def mock_entry() -> MockConfigEntry:
     )
 
 
+def enable_trackers(hass, entry, fake_router) -> None:
+    """Pre-register the client trackers as enabled.
+
+    Trackers are disabled by default; an existing registry entry keeps the user's choice,
+    which is how a user enables the clients they want to track.
+    """
+    registry = er.async_get(hass)
+    for mac, client in build_data(fake_router.read_text, fake_router.instr).clients.items():
+        registry.async_get_or_create(
+            "device_tracker",
+            DOMAIN,
+            mac,
+            config_entry=entry,
+            disabled_by=None,
+            suggested_object_id=client.name or mac,
+        )
+
+
 @pytest.fixture
 async def setup_entry(hass, mock_entry, fake_router):
-    """Set up the integration with the fake router."""
+    """Set up the integration with the fake router (client trackers enabled)."""
     mock_entry.add_to_hass(hass)
+    enable_trackers(hass, mock_entry, fake_router)
     await hass.config_entries.async_setup(mock_entry.entry_id)
     await hass.async_block_till_done(wait_background_tasks=True)
     return mock_entry

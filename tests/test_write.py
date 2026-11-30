@@ -24,14 +24,14 @@ async def test_switch_states(hass, setup_entry):
     assert hass.states.get(LED).state == STATE_ON
     assert hass.states.get(EXT_2G).state == STATE_ON
     assert hass.states.get(EXT_5G).state == STATE_ON
-    assert hass.states.get(LED).attributes["icon"] == "mdi:led-on"
+    # Icons come from icons.json (state based), not from the entity.
+    assert "icon" not in hass.states.get(LED).attributes
 
 
 async def test_led_off(hass, setup_entry, fake_router):
     await _call(hass, "switch", "turn_off", LED)
     assert fake_router.writes == [("id 112|1,0,0\r\nenable 0\r\n", 1)]
     assert hass.states.get(LED).state == STATE_OFF
-    assert hass.states.get(LED).attributes["icon"] == "mdi:led-off"
     await _call(hass, "switch", "turn_on", LED)
     assert fake_router.writes[-1] == ("id 112|1,0,0\r\nenable 1\r\n", 1)
     assert hass.states.get(LED).state == STATE_ON

@@ -9,3 +9,4 @@ htmlcov/
 *.iml
 .idea/
 .venv-install.log
+.venv2611/

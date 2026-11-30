@@ -150,3 +150,35 @@ class RE200ConfigFlow(ConfigFlow, domain=DOMAIN):
             description_placeholders={"host": entry.data[CONF_HOST]},
             errors=errors,
         )
+
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Change the host of the RE200 (it keeps its password and identity)."""
+        entry = self._get_reconfigure_entry()
+        errors: dict[str, str] = {}
+        host = entry.data[CONF_HOST]
+        if user_input is not None:
+            host = user_input[CONF_HOST].strip()
+            data, error = await self._try(host, entry.data[CONF_PASSWORD])
+            if error or data is None:
+                errors["base"] = error or "unknown"
+            else:
+                # The new host must be the same extender.
+                await self.async_set_unique_id(data.device.mac)
+                self._abort_if_unique_id_mismatch()
+                # Only retitle entries still carrying the default title.
+                title = (
+                    f"RE200 ({host})"
+                    if entry.title == f"RE200 ({entry.data[CONF_HOST]})"
+                    else entry.title
+                )
+                return self.async_update_reload_and_abort(
+                    entry, title=title, data_updates={CONF_HOST: host}
+                )
+
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=vol.Schema({vol.Required(CONF_HOST, default=host): str}),
+            errors=errors,
+        )

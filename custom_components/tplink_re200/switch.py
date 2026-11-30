@@ -25,8 +25,6 @@ class RE200SwitchDescription(SwitchEntityDescription):
 
     value_fn: Callable[[RE200Data], bool | None]
     set_fn: Callable[[RE200Client, bool], None]
-    icon_on: str
-    icon_off: str
 
 
 def _extended(band: str) -> RE200SwitchDescription:
@@ -34,8 +32,6 @@ def _extended(band: str) -> RE200SwitchDescription:
         key=f"extended_wifi_{band}",
         translation_key=f"extended_wifi_{band}",
         entity_category=EntityCategory.CONFIG,
-        icon_on="mdi:wifi",
-        icon_off="mdi:wifi-off",
         value_fn=lambda d: d.extended_enabled.get(band),
         set_fn=lambda c, on: c.set_extended_wifi(band, on),
     )
@@ -46,14 +42,15 @@ SWITCHES: tuple[RE200SwitchDescription, ...] = (
         key="led",
         translation_key="led",
         entity_category=EntityCategory.CONFIG,
-        icon_on="mdi:led-on",
-        icon_off="mdi:led-off",
         value_fn=lambda d: d.led_on,
         set_fn=lambda c, on: c.set_led(on),
     ),
     _extended("2g"),
     _extended("5g"),
 )
+
+
+PARALLEL_UPDATES = 1
 
 
 async def async_setup_entry(
@@ -91,12 +88,6 @@ class RE200Switch(RE200Entity, SwitchEntity):
     def is_on(self) -> bool | None:
         """Return the state."""
         return self.entity_description.value_fn(self.coordinator.data)
-
-    @property
-    def icon(self) -> str:
-        """Return the icon for the current state."""
-        d = self.entity_description
-        return d.icon_on if self.is_on else d.icon_off
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn the setting on."""
