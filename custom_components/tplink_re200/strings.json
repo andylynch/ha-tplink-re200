@@ -68,6 +68,9 @@
       },
       "uplink_5g": {
         "name": "Uplink 5 GHz"
+      },
+      "internet": {
+        "name": "Internet"
       }
     },
     "sensor": {
@@ -106,6 +109,46 @@
           "band_5g": "5 GHz",
           "both": "Both"
         }
+      },
+      "uplink_bssid_2g": {
+        "name": "Uplink access point 2.4 GHz"
+      },
+      "uplink_bssid_5g": {
+        "name": "Uplink access point 5 GHz"
+      },
+      "radio_mac_2g": {
+        "name": "Radio MAC 2.4 GHz"
+      },
+      "radio_mac_5g": {
+        "name": "Radio MAC 5 GHz"
+      },
+      "gateway": {
+        "name": "Gateway"
+      },
+      "netmask": {
+        "name": "Subnet mask"
+      },
+      "dns_servers": {
+        "name": "DNS servers"
+      },
+      "addressing": {
+        "name": "Addressing",
+        "state": {
+          "dhcp": "DHCP",
+          "static": "Static"
+        }
+      },
+      "firmware_check": {
+        "name": "Firmware check",
+        "state": {
+          "up_to_date": "Up to date",
+          "update_available": "Update available",
+          "no_internet": "No internet",
+          "check_failed": "Check failed"
+        }
+      },
+      "last_firmware_check": {
+        "name": "Last firmware check"
       }
     },
     "switch": {

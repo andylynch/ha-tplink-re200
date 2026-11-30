@@ -84,7 +84,7 @@ plain-text body `id 0|1,0,0`, `Referer` set). DHCP discovery uses it to confirm 
 |-------|---------|
 | `0\|1,0,0` | Device info (model, hardware/firmware versions, device IDs). Readable without login. |
 | `1\|1,0,0` | Mode (3 = range extender); `mac 0` = RE200 MAC. |
-| `4\|1,0,0` | LAN ip, mask, gateway, dns. |
+| `4\|1,0,0` | LAN ip, mask, gateway, dns (two slots, unused = `0.0.0.0`), mode (0 = DHCP; 1 assumed static). |
 | `13\|1,0,0` | Client table: 41 slots, columns `ip`, `mac`, `name`, `type` (0 wired, 1 2.4 GHz, 3 5 GHz), `online`, `DevType`. Unused slots have ip `0.0.0.0`. |
 | `23\|1,0,0` | IP status (`upTime` and traffic counters always 0). |
 | `25\|1,0,0` | DHCP client (hostname, last lease). |
@@ -170,7 +170,7 @@ Response: `00000\r\n<value>`.
 | `wlan channel 2g\|5g` | Current channel. |
 | `wlan getWirelessMac 2g\|5g` | Radio MAC. |
 | `wlan scan ...` / `wlan scanStatus ...` | Site survey. |
-| `main onlineTest` | Internet check. |
+| `main onlineTest` | Internet check. The integration reads `1` as online and `0` as offline (format not yet confirmed on the device). |
 | `main cloud -fw_checkFwVersion` | Starts a firmware check against TP-Link's cloud (returns `00000` at once); poll block 66 until `status` is 5 (or >= 20000 on failure). |
 | `main cloud -fw_downloadFw` | Starts the firmware download and install. Not used by the integration. |
 | `main device -get` | Device info: `SoftVer`, `hardVer`, `ModelName`, `sid`, `cid` (region), `sidSuffix`. |

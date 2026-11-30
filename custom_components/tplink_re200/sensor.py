@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any
 
 from homeassistant.components.sensor import (
@@ -13,12 +14,12 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.const import EntityCategory
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import RE200ConfigEntry
 from .api import RE200Data
-from .coordinator import RE200Coordinator
+from .coordinator import RE200Coordinator, RE200FirmwareCoordinator
 from .entity import RE200Entity
 
 
@@ -64,6 +65,18 @@ def _band_sensors(band: str) -> tuple[RE200SensorDescription, ...]:
             entity_category=EntityCategory.DIAGNOSTIC,
             value_fn=lambda d: d.uplinks[band].channel,
         ),
+        RE200SensorDescription(
+            key=f"uplink_bssid_{band}",
+            translation_key=f"uplink_bssid_{band}",
+            entity_category=EntityCategory.DIAGNOSTIC,
+            value_fn=lambda d: d.uplinks[band].bssid,
+        ),
+        RE200SensorDescription(
+            key=f"radio_mac_{band}",
+            translation_key=f"radio_mac_{band}",
+            entity_category=EntityCategory.DIAGNOSTIC,
+            value_fn=lambda d: d.radio_macs.get(band),
+        ),
     )
 
 
@@ -105,7 +118,35 @@ SENSORS: tuple[RE200SensorDescription, ...] = (
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda d: d.device.ip,
     ),
+    RE200SensorDescription(
+        key="gateway",
+        translation_key="gateway",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda d: d.network.gateway,
+    ),
+    RE200SensorDescription(
+        key="netmask",
+        translation_key="netmask",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda d: d.network.netmask,
+    ),
+    RE200SensorDescription(
+        key="dns_servers",
+        translation_key="dns_servers",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda d: ", ".join(d.network.dns) or None,
+    ),
+    RE200SensorDescription(
+        key="addressing",
+        translation_key="addressing",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        device_class=SensorDeviceClass.ENUM,
+        options=["dhcp", "static"],
+        value_fn=lambda d: d.network.addressing,
+    ),
 )
+
+FIRMWARE_CHECK_RESULTS = ["up_to_date", "update_available", "no_internet", "check_failed"]
 
 
 PARALLEL_UPDATES = 0
@@ -117,8 +158,14 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up sensors."""
-    coordinator = entry.runtime_data.coordinator
-    async_add_entities(RE200Sensor(coordinator, d) for d in SENSORS)
+    data = entry.runtime_data
+    async_add_entities(
+        [
+            *(RE200Sensor(data.coordinator, d) for d in SENSORS),
+            RE200FirmwareCheckSensor(data.coordinator, data.firmware_coordinator, "result"),
+            RE200FirmwareCheckSensor(data.coordinator, data.firmware_coordinator, "time"),
+        ]
+    )
 
 
 class RE200Sensor(RE200Entity, SensorEntity):
@@ -145,3 +192,46 @@ class RE200Sensor(RE200Entity, SensorEntity):
         if fn := self.entity_description.attrs_fn:
             return fn(self.coordinator.data)
         return None
+
+
+class RE200FirmwareCheckSensor(RE200Entity, SensorEntity):
+    """Result or time of the latest firmware check, successful or not."""
+
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    def __init__(
+        self,
+        coordinator: RE200Coordinator,
+        firmware_coordinator: RE200FirmwareCoordinator,
+        kind: str,
+    ) -> None:
+        """Initialise the sensor; kind is "result" or "time"."""
+        super().__init__(coordinator)
+        self._firmware_coordinator = firmware_coordinator
+        self._kind = kind
+        if kind == "result":
+            self._attr_translation_key = "firmware_check"
+            self._attr_device_class = SensorDeviceClass.ENUM
+            self._attr_options = FIRMWARE_CHECK_RESULTS
+        else:
+            self._attr_translation_key = "last_firmware_check"
+            self._attr_device_class = SensorDeviceClass.TIMESTAMP
+        self._attr_unique_id = f"{coordinator.data.device.mac}_firmware_check_{kind}"
+
+    async def async_added_to_hass(self) -> None:
+        """Also listen to the firmware coordinator."""
+        await super().async_added_to_hass()
+        self.async_on_remove(
+            self._firmware_coordinator.async_add_listener(self._handle_coordinator_update)
+        )
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        self.async_write_ha_state()
+
+    @property
+    def native_value(self) -> str | datetime | None:
+        """Return the result or the time of the latest check."""
+        if self._kind == "result":
+            return self._firmware_coordinator.last_result
+        return self._firmware_coordinator.last_checked

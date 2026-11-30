@@ -3,12 +3,22 @@
 from __future__ import annotations
 
 import logging
+from datetime import datetime
 from typing import TYPE_CHECKING
 
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.util import dt as dt_util
 
-from .api import FirmwareCheck, RE200AuthError, RE200Client, RE200Data, RE200Error
+from .api import (
+    FW_STATUS_NO_INTERNET,
+    FirmwareCheck,
+    RE200AuthError,
+    RE200Client,
+    RE200Data,
+    RE200Error,
+    RE200FirmwareCheckError,
+)
 from .const import DOMAIN, FIRMWARE_SCAN_INTERVAL, SCAN_INTERVAL
 
 if TYPE_CHECKING:
@@ -74,18 +84,35 @@ class RE200FirmwareCoordinator(DataUpdateCoordinator[FirmwareCheck]):
         )
         self.client = client
         self._main = main
+        # Outcome of the latest check, successful or not, for the diagnostic sensors.
+        self.last_checked: datetime | None = None
+        self.last_result: str | None = None
 
     async def _async_update_data(self) -> FirmwareCheck:
         installed = self._main.data.device.sw_version if self._main.data else None
+        self.last_checked = dt_util.utcnow()
         try:
-            return await self.hass.async_add_executor_job(self.client.check_firmware, installed)
-        except RE200AuthError as err:
-            raise ConfigEntryAuthFailed(
-                translation_domain=DOMAIN, translation_key="auth_failed"
-            ) from err
-        except RE200Error as err:
+            check = await self.hass.async_add_executor_job(self.client.check_firmware, installed)
+        except RE200FirmwareCheckError as err:
+            self.last_result = (
+                "no_internet" if err.status == FW_STATUS_NO_INTERNET else "check_failed"
+            )
             raise UpdateFailed(
                 translation_domain=DOMAIN,
                 translation_key="firmware_check_failed",
                 translation_placeholders={"error": str(err)},
             ) from err
+        except RE200AuthError as err:
+            self.last_result = "check_failed"
+            raise ConfigEntryAuthFailed(
+                translation_domain=DOMAIN, translation_key="auth_failed"
+            ) from err
+        except RE200Error as err:
+            self.last_result = "check_failed"
+            raise UpdateFailed(
+                translation_domain=DOMAIN,
+                translation_key="firmware_check_failed",
+                translation_placeholders={"error": str(err)},
+            ) from err
+        self.last_result = "update_available" if check.update_available else "up_to_date"
+        return check

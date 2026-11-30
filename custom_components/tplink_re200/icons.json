@@ -26,7 +26,24 @@
       "channel_2g": { "default": "mdi:radio-tower" },
       "channel_5g": { "default": "mdi:radio-tower" },
       "uplink_bands": { "default": "mdi:swap-vertical-bold" },
-      "connected_clients": { "default": "mdi:devices" }
+      "connected_clients": { "default": "mdi:devices" },
+      "uplink_bssid_2g": { "default": "mdi:access-point-network" },
+      "uplink_bssid_5g": { "default": "mdi:access-point-network" },
+      "radio_mac_2g": { "default": "mdi:network-outline" },
+      "radio_mac_5g": { "default": "mdi:network-outline" },
+      "gateway": { "default": "mdi:router-network" },
+      "netmask": { "default": "mdi:ip-network-outline" },
+      "dns_servers": { "default": "mdi:dns" },
+      "addressing": { "default": "mdi:ip-network" },
+      "firmware_check": {
+        "default": "mdi:cloud-check",
+        "state": {
+          "update_available": "mdi:package-up",
+          "no_internet": "mdi:cloud-off",
+          "check_failed": "mdi:cloud-alert"
+        }
+      },
+      "last_firmware_check": { "default": "mdi:cloud-clock" }
     },
     "switch": {
       "led": {

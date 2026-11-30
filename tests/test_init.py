@@ -282,6 +282,8 @@ async def test_firmware_check_failure_keeps_entry_loaded(hass, mock_entry, fake_
     assert _state(hass, "binary_sensor.tp_link_re200_gateway_link").state == STATE_ON
     # No successful check yet: the update entity is unknown, not unavailable.
     assert _state(hass, UPDATE).state == "unknown"
+    assert _state(hass, "sensor.tp_link_re200_firmware_check").state == "no_internet"
+    assert _state(hass, "sensor.tp_link_re200_last_firmware_check").state != "unknown"
 
 
 async def test_firmware_refresh_later_updates_entity(hass, mock_entry, fake_router):
@@ -311,3 +313,58 @@ async def test_update_failure_is_translated(hass, setup_entry, fake_router):
     assert isinstance(err, UpdateFailed)
     assert err.translation_key == "update_failed"
     assert err.translation_domain == "tplink_re200"
+
+
+async def test_diagnostic_sensors(hass, setup_entry):
+    assert _state(hass, "sensor.tp_link_re200_gateway").state == "192.0.2.1"
+    assert _state(hass, "sensor.tp_link_re200_subnet_mask").state == "255.255.255.0"
+    # The unused second DNS slot (0.0.0.0) is left out.
+    assert _state(hass, "sensor.tp_link_re200_dns_servers").state == "192.0.2.1"
+    assert _state(hass, "sensor.tp_link_re200_addressing").state == "dhcp"
+    assert _state(hass, "sensor.tp_link_re200_radio_mac_2_4_ghz").state == "02:00:00:00:01:d8"
+    assert _state(hass, "sensor.tp_link_re200_radio_mac_5_ghz").state == "02:00:00:00:01:d9"
+    bssid = _state(hass, "sensor.tp_link_re200_uplink_access_point_5_ghz").state
+    assert bssid == setup_entry.runtime_data.coordinator.data.uplinks["5g"].bssid
+    assert _state(hass, "binary_sensor.tp_link_re200_internet").state == STATE_ON
+    assert _state(hass, "sensor.tp_link_re200_firmware_check").state == "update_available"
+    assert _state(hass, "sensor.tp_link_re200_last_firmware_check").state != "unknown"
+    registry = er.async_get(hass)
+    for entity_id in (
+        "sensor.tp_link_re200_gateway",
+        "sensor.tp_link_re200_firmware_check",
+        "binary_sensor.tp_link_re200_internet",
+    ):
+        assert registry.async_get(entity_id).entity_category == "diagnostic"
+
+
+async def test_radio_macs_read_once(hass, setup_entry, fake_router):
+    calls = []
+    original = fake_router._post_data
+
+    def spy(self, text, code=2, asyn=1):
+        calls.append(text)
+        return original(self, text, code, asyn)
+
+    fake_router._post_data = spy
+    try:
+        await setup_entry.runtime_data.coordinator.async_refresh()
+    finally:
+        fake_router._post_data = original
+    assert "main onlineTest" in calls
+    assert not any(c.startswith("wlan getWirelessMac") for c in calls)
+
+
+@pytest.mark.parametrize(
+    ("online", "expected"),
+    [("00000\r\n0", STATE_OFF), ("00000\r\nweird", "unknown"), ("00001\r\n", "unknown")],
+)
+async def test_internet_sensor_tolerates_odd_answers(
+    hass, mock_entry, fake_router, online, expected
+):
+    fake_router.instr = {**fake_router.instr, "main onlineTest": online}
+    mock_entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(mock_entry.entry_id)
+    await hass.async_block_till_done()
+    assert mock_entry.state is ConfigEntryState.LOADED
+    assert _state(hass, "binary_sensor.tp_link_re200_internet").state == expected
+    assert _state(hass, "binary_sensor.tp_link_re200_gateway_link").state == STATE_ON

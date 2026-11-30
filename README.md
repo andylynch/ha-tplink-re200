@@ -58,6 +58,12 @@ the model without logging in, then shows a "Discovered" card that asks only for 
 | sensor | Firmware version | Diagnostic; the installed version |
 | sensor | Channel 2.4 GHz / 5 GHz | |
 | sensor | IP address | Diagnostic. The device card's Visit link uses this IP and follows IP changes |
+| sensor | Gateway / Subnet mask / DNS servers | Diagnostic; the RE200's own LAN settings (block 4). Unused DNS slots are left out |
+| sensor | Addressing | Diagnostic; enum `dhcp` / `static` (block 4 `mode`; 0 = DHCP seen on a device, 1 = static assumed) |
+| sensor | Radio MAC 2.4 GHz / 5 GHz | Diagnostic; read once per session (`wlan getWirelessMac`) |
+| sensor | Uplink access point 2.4 GHz / 5 GHz | Diagnostic; BSSID of the access point the RE200 is bridged to |
+| sensor | Firmware check / Last firmware check | Diagnostic; result (`up_to_date`, `update_available`, `no_internet`, `check_failed`) and time of the latest weekly check |
+| binary_sensor | Internet | Diagnostic, connectivity; the RE200's own online test (`main onlineTest`). Unknown if the answer is not 0 or 1 |
 | sensor | Uplink bands | Enum: none / 2.4 GHz / 5 GHz / both (block 122 `linkState`). Attribute: `high_speed_mode` |
 | switch | LED | Config; the status LED. Write verified on a real RE200 |
 | switch | Extended Wi-Fi 2.4 GHz / 5 GHz | Config; turns the extended network of that band on or off. See the note below |

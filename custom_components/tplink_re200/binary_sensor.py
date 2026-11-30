@@ -10,6 +10,7 @@ from homeassistant.components.binary_sensor import (
     BinarySensorEntity,
     BinarySensorEntityDescription,
 )
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
@@ -23,7 +24,7 @@ from .entity import RE200Entity
 class RE200BinarySensorDescription(BinarySensorEntityDescription):
     """Describes an RE200 binary sensor."""
 
-    value_fn: Callable[[RE200Data], bool]
+    value_fn: Callable[[RE200Data], bool | None]
 
 
 BINARY_SENSORS: tuple[RE200BinarySensorDescription, ...] = (
@@ -44,6 +45,13 @@ BINARY_SENSORS: tuple[RE200BinarySensorDescription, ...] = (
         translation_key="uplink_5g",
         device_class=BinarySensorDeviceClass.CONNECTIVITY,
         value_fn=lambda d: d.uplinks["5g"].signal > 0,
+    ),
+    RE200BinarySensorDescription(
+        key="internet",
+        translation_key="internet",
+        device_class=BinarySensorDeviceClass.CONNECTIVITY,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda d: d.internet,
     ),
 )
 
@@ -75,6 +83,6 @@ class RE200BinarySensor(RE200Entity, BinarySensorEntity):
         self._attr_unique_id = f"{coordinator.data.device.mac}_{description.key}"
 
     @property
-    def is_on(self) -> bool:
+    def is_on(self) -> bool | None:
         """Return the state."""
         return self.entity_description.value_fn(self.coordinator.data)

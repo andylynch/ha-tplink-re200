@@ -59,6 +59,10 @@ FIRMWARE_BLOCK = "66|1,0,0"
 FIRMWARE_CHECK_COMMAND = "main cloud -fw_checkFwVersion"
 FW_STATUS_CHECK_DONE = 5
 FW_STATUS_FAILED_MIN = 20000
+FW_STATUS_NO_INTERNET = 20002
+ONLINE_TEST_COMMAND = "main onlineTest"
+# Block 4 `mode`: 0 = address from the router's DHCP, 1 = static (1 not seen on a device).
+ADDRESSING_MODES = {0: "dhcp", 1: "static"}
 STATUS_OK = "00000"
 EMPTY_MAC = "00-00-00-00-00-00"
 BANDS = ("2g", "5g")
@@ -93,6 +97,15 @@ class RE200ConnectionError(RE200Error):
 
 class RE200ResponseError(RE200Error):
     """The device returned an error status or unparsable data."""
+
+
+class RE200FirmwareCheckError(RE200ResponseError):
+    """The RE200's firmware check reported a failure status (or timed out)."""
+
+    def __init__(self, message: str, status: int | None) -> None:
+        """Keep the RE200's status code."""
+        super().__init__(message)
+        self.status = status
 
 
 @dataclass(frozen=True, slots=True)
@@ -131,6 +144,16 @@ class Client:
 
 
 @dataclass(frozen=True, slots=True)
+class Network:
+    """The RE200's own LAN settings (block 4)."""
+
+    gateway: str | None = None
+    netmask: str | None = None
+    dns: tuple[str, ...] = ()
+    addressing: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
 class RE200Data:
     """Everything polled from the device."""
 
@@ -143,6 +166,9 @@ class RE200Data:
     extended_enabled: dict[str, bool] = field(default_factory=dict)
     uplink_bands: str | None = None
     high_speed_mode: bool | None = None
+    network: Network = field(default_factory=Network)
+    radio_macs: dict[str, str] = field(default_factory=dict)
+    internet: bool | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -300,7 +326,47 @@ def build_data(text: str, instr: dict[str, str]) -> RE200Data:
         extended_enabled=extended_enabled,
         uplink_bands=UPLINK_BANDS.get(_to_int(_scalar(high_speed, "linkState"))),
         high_speed_mode=None if speed_enable is None else speed_enable == "1",
+        network=_parse_network(lan),
+        radio_macs=_parse_radio_macs(instr),
+        internet=_parse_online(instr.get("online")),
     )
+
+
+def _ip_or_none(value: str | None) -> str | None:
+    value = (value or "").strip()
+    return None if value in ("", "0.0.0.0") else value
+
+
+def _parse_network(lan: dict[str, Any]) -> Network:
+    dns_block = lan.get("dns", {})
+    dns = tuple(ip for _, raw in sorted(dns_block.items()) if (ip := _ip_or_none(raw)) is not None)
+    return Network(
+        gateway=_ip_or_none(_scalar(lan, "gateway")),
+        netmask=_ip_or_none(_scalar(lan, "mask")),
+        dns=dns,
+        addressing=ADDRESSING_MODES.get(_to_int(_scalar(lan, "mode"))),
+    )
+
+
+def _parse_radio_macs(instr: dict[str, str]) -> dict[str, str]:
+    macs = {}
+    for band in BANDS:
+        raw = (instr.get(f"mac_{band}") or "").strip()
+        if raw and raw.upper() != EMPTY_MAC:
+            macs[band] = format_mac(raw)
+    return macs
+
+
+def _parse_online(value: str | None) -> bool | None:
+    """Return the online test result: 1 = internet reachable, 0 = not, else unknown."""
+    value = (value or "").strip()
+    if value == "1":
+        return True
+    if value == "0":
+        return False
+    if value:
+        _LOGGER.debug("Unrecognised online test result %r", value)
+    return None
 
 
 def _firmware_block(text: str) -> dict[str, Any]:
@@ -380,6 +446,8 @@ class RE200Client:
             f"http://{host}", password, logger=library_logger(), timeout=10
         )
         self._logged_in = False
+        # The radio MACs never change: read them once per client.
+        self._radio_macs: dict[str, str] = {}
         # One session, several coordinators: never interleave requests.
         self._lock = threading.Lock()
 
@@ -418,6 +486,12 @@ class RE200Client:
                 "wds_2g": self._cmd("wlan wdsstatus 2g"),
                 "wds_5g": self._cmd("wlan wdsstatus 5g"),
             }
+            if not self._radio_macs:
+                self._radio_macs = {
+                    f"mac_{band}": self._cmd(f"wlan getWirelessMac {band}") for band in BANDS
+                }
+            instr.update(self._radio_macs)
+            instr["online"] = self._optional_cmd(ONLINE_TEST_COMMAND)
         except ClientException as err:
             raise _map_exception(err) from err
         except (ValueError, TypeError, UnicodeDecodeError) as err:
@@ -427,6 +501,14 @@ class RE200Client:
 
     def _cmd(self, command: str) -> str:
         return parse_instr(self._router._post_data(command, code=0, asyn=0))  # noqa: SLF001
+
+    def _optional_cmd(self, command: str) -> str | None:
+        """Run a command whose failure must not fail the whole poll."""
+        try:
+            return self._cmd(command)
+        except (RE200ResponseError, ValueError, TypeError, UnicodeDecodeError) as err:
+            _LOGGER.debug("%s failed: %s", command, err)
+            return None
 
     def _with_session(self, func: Callable[[], _T]) -> _T:
         """Run func, re-authenticating once if the session is stale."""
@@ -508,9 +590,9 @@ class RE200Client:
             if status == FW_STATUS_CHECK_DONE:
                 return parse_firmware_block(text, installed)
             if status is not None and status >= FW_STATUS_FAILED_MIN:
-                raise RE200ResponseError(f"Firmware check failed (status {status})")
+                raise RE200FirmwareCheckError(f"Firmware check failed (status {status})", status)
             if waited >= timeout:
-                raise RE200ResponseError(f"Firmware check timed out (status {status})")
+                raise RE200FirmwareCheckError(f"Firmware check timed out (status {status})", status)
 
     def check_firmware(
         self,
