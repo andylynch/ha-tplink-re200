@@ -137,4 +137,15 @@ MACs and names anonymised.
 
 ## License
 
-MIT
+MIT, see [LICENSE](LICENSE).
+
+The integration depends on [tplinkrouterc6u](https://github.com/AlexandrErohin/TP-Link-Archer-C6U),
+which is licensed GPLv3 or later. Home Assistant installs it separately; none of its code is
+included in this repository.
+
+## Trademarks
+
+TP-Link and the TP-Link logo are trademarks of TP-Link Systems Inc. The logo in
+`custom_components/tplink_re200/brand/` comes from the
+[Home Assistant brands](https://github.com/home-assistant/brands) repository and is used only to
+identify the device. This project is not affiliated with or endorsed by TP-Link.
