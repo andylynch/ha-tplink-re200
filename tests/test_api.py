@@ -351,3 +351,28 @@ def test_uplink_band_states(read_text, instr):
         data = build_data(base + block, instr)
         assert data.uplink_bands == expected
         assert data.high_speed_mode is True
+
+
+def test_client_passes_logger_to_library() -> None:
+    """Without a logger the library crashes on HTTP errors instead of raising."""
+    from custom_components.tplink_re200.api import RE200Client
+
+    client = RE200Client("192.0.2.62", "pw")
+    assert client._router._logger is not None  # noqa: SLF001
+
+
+def test_library_401_on_read_is_client_exception() -> None:
+    """A 401 on a data request surfaces as ClientException (so we re-login), not AttributeError."""
+    from unittest.mock import MagicMock
+
+    from custom_components.tplink_re200.api import RE200Client
+
+    client = RE200Client("192.0.2.62", "pw")
+    router = client._router  # noqa: SLF001
+    resp = Response()
+    resp.status_code = 401
+    resp.url = "http://192.0.2.62/?code=2&asyn=0"
+    router._session = MagicMock()  # noqa: SLF001
+    router._session.post.return_value = resp  # noqa: SLF001
+    with pytest.raises(ClientException):
+        router.request(2, 0, True, data="x")

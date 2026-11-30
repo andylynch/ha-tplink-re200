@@ -6,6 +6,7 @@ from typing import Any
 
 from homeassistant.components.device_tracker import ScannerEntity, SourceType
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -46,6 +47,8 @@ class RE200ClientTracker(CoordinatorEntity[RE200Coordinator], ScannerEntity):
         super().__init__(coordinator)
         self._mac = mac
         self._attr_mac_address = mac
+        # Link to (or create) the client's device by MAC, as HA requires for routers.
+        self._attr_device_info = DeviceInfo(connections={(CONNECTION_NETWORK_MAC, mac)})
         self._last: Client | None = coordinator.data.clients.get(mac)
 
     @property

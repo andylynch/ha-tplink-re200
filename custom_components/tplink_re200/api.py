@@ -348,7 +348,9 @@ class RE200Client:
     def __init__(self, host: str, password: str) -> None:
         """Initialise the client."""
         self._host = host
-        self._router = TplinkRE330Router(f"http://{host}", password, timeout=10)
+        # Pass a logger: without one the library crashes (AttributeError on None)
+        # while reporting HTTP errors, which hides 401s from the re-login logic.
+        self._router = TplinkRE330Router(f"http://{host}", password, logger=_LOGGER, timeout=10)
         self._logged_in = False
         # One session, several coordinators: never interleave requests.
         self._lock = threading.Lock()
