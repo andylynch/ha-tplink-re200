@@ -1,0 +1,11 @@
+{
+  "wlan getRootApRssi 2g": "00000\r\n39",
+  "wlan getRootApRssi 5g": "00000\r\n43",
+  "main lan -gwlinkstatus": "00000\r\n1",
+  "wlan wdsstatus 2g": "00000\r\n5",
+  "wlan wdsstatus 5g": "00000\r\n5",
+  "wlan channel 2g": "00000\r\n1",
+  "wlan channel 5g": "00000\r\n116",
+  "wlan getWirelessMac 2g": "00000\r\n02-00-00-00-01-d8\n",
+  "wlan getWirelessMac 5g": "00000\r\n02-00-00-00-01-d9\n"
+}

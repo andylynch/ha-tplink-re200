@@ -1,0 +1,6 @@
+id 122|1,0,0
+enable 0
+configType 0
+mode 0
+linkState 3
+previousLink 51

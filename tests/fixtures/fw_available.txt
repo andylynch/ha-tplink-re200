@@ -1,0 +1,12 @@
+00000
+id 66|1,0,0
+type 1
+version 1.0.50%20Build%20250821%20Rel.58303n
+releaseDate 2025-10-15
+releaseLog New%20Features/Enhancement:<br/>1.%20Added%20the%20Ethernet%20backhaul%20feature.<br/>2.%20Added%20the%20customizable%20encryption%20method%20option%20for%20the%20extended%20network.<br/>3.%20Optimized%20the%20device%20stability.%20<br/><br/>Note:<br/>We%20recommend%20that%20all%20users%20upgrade%20to%20this%20firmware%20version.
+url http://ota-download.tplinkcloud.com/firmware/RE200v5-up-noboot-02000005-ver1-0-50-P1%255B20250821-rel58303%255D_1760514168147.bin
+start 0
+status 5
+progress 0
+title Hi,%20a%20new%20firmware%20with%20new%20features%20and%20bug%20fixes%20is%20available%20for%20your%20RE200.
+latestFlag 0

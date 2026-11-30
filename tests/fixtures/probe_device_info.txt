@@ -1,0 +1,21 @@
+00000
+id 0|1,0,0
+fullName TP-Link%20Wireless%20Extender%20RE200
+facturer TP-Link
+modelName RE200
+modelVer 5
+softVer 1.0.23%20Build%20230418%20Rel.60395n
+hardVer %20RE200%205.0
+prodId 0x2000005
+cloudShouldActive 1
+countryId 0x0
+specialId 0x5545
+countryCode 0x4b55
+mainVer 0x5a010017
+minorVer 0x1
+oemId 0x1
+deviceId REDACTED
+hardwareId REDACTED
+firmwareId REDACTED
+oem_id REDACTED
+facturerType 0

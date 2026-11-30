@@ -1,0 +1,543 @@
+00000
+id 0|1,0,0
+fullName TP-Link%20Wireless%20Extender%20RE200
+facturer TP-Link
+modelName RE200
+modelVer 5
+softVer 1.0.23%20Build%20230418%20Rel.60395n
+hardVer %20RE200%205.0
+prodId 0x2000005
+cloudShouldActive 1
+countryId 0x0
+specialId 0x5545
+countryCode 0x4b55
+mainVer 0x5a010017
+minorVer 0x1
+oemId 0x1
+deviceId REDACTED
+hardwareId REDACTED
+firmwareId REDACTED
+oem_id REDACTED
+facturerType 0
+id 1|1,0,0
+oldAuthKey REDACTED
+setWzd 1
+mode 3
+logLevel 3
+fastpath 1
+mac 0 02-00-00-00-01-d8
+mac 1 00-00-00-00-00-00
+authKey REDACTED
+id 4|1,0,0
+ip 192.0.2.62
+mask 255.255.255.0
+gateway 192.0.2.1
+dns 0 192.0.2.1
+dns 1 0.0.0.0
+mode 0
+id 13|1,0,0
+ip 0 192.0.2.228
+ip 1 192.0.2.192
+ip 2 192.0.2.150
+ip 3 0.0.0.0
+ip 4 0.0.0.0
+ip 5 0.0.0.0
+ip 6 0.0.0.0
+ip 7 0.0.0.0
+ip 8 0.0.0.0
+ip 9 0.0.0.0
+ip 10 0.0.0.0
+ip 11 0.0.0.0
+ip 12 0.0.0.0
+ip 13 0.0.0.0
+ip 14 0.0.0.0
+ip 15 0.0.0.0
+ip 16 0.0.0.0
+ip 17 0.0.0.0
+ip 18 0.0.0.0
+ip 19 0.0.0.0
+ip 20 0.0.0.0
+ip 21 0.0.0.0
+ip 22 0.0.0.0
+ip 23 0.0.0.0
+ip 24 0.0.0.0
+ip 25 0.0.0.0
+ip 26 0.0.0.0
+ip 27 0.0.0.0
+ip 28 0.0.0.0
+ip 29 0.0.0.0
+ip 30 0.0.0.0
+ip 31 0.0.0.0
+ip 32 0.0.0.0
+ip 33 0.0.0.0
+ip 34 0.0.0.0
+ip 35 0.0.0.0
+ip 36 0.0.0.0
+ip 37 0.0.0.0
+ip 38 0.0.0.0
+ip 39 0.0.0.0
+ip 40 0.0.0.0
+mac 0 02-00-00-00-00-01
+mac 1 02-00-00-00-00-03
+mac 2 02-00-00-00-00-02
+mac 3 00-00-00-00-00-00
+mac 4 00-00-00-00-00-00
+mac 5 00-00-00-00-00-00
+mac 6 00-00-00-00-00-00
+mac 7 00-00-00-00-00-00
+mac 8 00-00-00-00-00-00
+mac 9 00-00-00-00-00-00
+mac 10 00-00-00-00-00-00
+mac 11 00-00-00-00-00-00
+mac 12 00-00-00-00-00-00
+mac 13 00-00-00-00-00-00
+mac 14 00-00-00-00-00-00
+mac 15 00-00-00-00-00-00
+mac 16 00-00-00-00-00-00
+mac 17 00-00-00-00-00-00
+mac 18 00-00-00-00-00-00
+mac 19 00-00-00-00-00-00
+mac 20 00-00-00-00-00-00
+mac 21 00-00-00-00-00-00
+mac 22 00-00-00-00-00-00
+mac 23 00-00-00-00-00-00
+mac 24 00-00-00-00-00-00
+mac 25 00-00-00-00-00-00
+mac 26 00-00-00-00-00-00
+mac 27 00-00-00-00-00-00
+mac 28 00-00-00-00-00-00
+mac 29 00-00-00-00-00-00
+mac 30 00-00-00-00-00-00
+mac 31 00-00-00-00-00-00
+mac 32 00-00-00-00-00-00
+mac 33 00-00-00-00-00-00
+mac 34 00-00-00-00-00-00
+mac 35 00-00-00-00-00-00
+mac 36 00-00-00-00-00-00
+mac 37 00-00-00-00-00-00
+mac 38 00-00-00-00-00-00
+mac 39 00-00-00-00-00-00
+mac 40 00-00-00-00-00-00
+reserved 0 
+reserved 1 
+reserved 2 
+reserved 3 
+reserved 4 
+reserved 5 
+reserved 6 
+reserved 7 
+reserved 8 
+reserved 9 
+reserved 10 
+reserved 11 
+reserved 12 
+reserved 13 
+reserved 14 
+reserved 15 
+reserved 16 
+reserved 17 
+reserved 18 
+reserved 19 
+reserved 20 
+reserved 21 
+reserved 22 
+reserved 23 
+reserved 24 
+reserved 25 
+reserved 26 
+reserved 27 
+reserved 28 
+reserved 29 
+reserved 30 
+reserved 31 
+reserved 32 
+reserved 33 
+reserved 34 
+reserved 35 
+reserved 36 
+reserved 37 
+reserved 38 
+reserved 39 
+reserved 40 
+bindEntry 0 0
+bindEntry 1 0
+bindEntry 2 0
+bindEntry 3 0
+bindEntry 4 0
+bindEntry 5 0
+bindEntry 6 0
+bindEntry 7 0
+bindEntry 8 0
+bindEntry 9 0
+bindEntry 10 0
+bindEntry 11 0
+bindEntry 12 0
+bindEntry 13 0
+bindEntry 14 0
+bindEntry 15 0
+bindEntry 16 0
+bindEntry 17 0
+bindEntry 18 0
+bindEntry 19 0
+bindEntry 20 0
+bindEntry 21 0
+bindEntry 22 0
+bindEntry 23 0
+bindEntry 24 0
+bindEntry 25 0
+bindEntry 26 0
+bindEntry 27 0
+bindEntry 28 0
+bindEntry 29 0
+bindEntry 30 0
+bindEntry 31 0
+bindEntry 32 0
+bindEntry 33 0
+bindEntry 34 0
+bindEntry 35 0
+bindEntry 36 0
+bindEntry 37 0
+bindEntry 38 0
+bindEntry 39 0
+bindEntry 40 0
+staMgtEntry 0 0
+staMgtEntry 1 0
+staMgtEntry 2 0
+staMgtEntry 3 0
+staMgtEntry 4 0
+staMgtEntry 5 0
+staMgtEntry 6 0
+staMgtEntry 7 0
+staMgtEntry 8 0
+staMgtEntry 9 0
+staMgtEntry 10 0
+staMgtEntry 11 0
+staMgtEntry 12 0
+staMgtEntry 13 0
+staMgtEntry 14 0
+staMgtEntry 15 0
+staMgtEntry 16 0
+staMgtEntry 17 0
+staMgtEntry 18 0
+staMgtEntry 19 0
+staMgtEntry 20 0
+staMgtEntry 21 0
+staMgtEntry 22 0
+staMgtEntry 23 0
+staMgtEntry 24 0
+staMgtEntry 25 0
+staMgtEntry 26 0
+staMgtEntry 27 0
+staMgtEntry 28 0
+staMgtEntry 29 0
+staMgtEntry 30 0
+staMgtEntry 31 0
+staMgtEntry 32 0
+staMgtEntry 33 0
+staMgtEntry 34 0
+staMgtEntry 35 0
+staMgtEntry 36 0
+staMgtEntry 37 0
+staMgtEntry 38 0
+staMgtEntry 39 0
+staMgtEntry 40 0
+type 0 3
+type 1 1
+type 2 3
+type 3 0
+type 4 0
+type 5 0
+type 6 0
+type 7 0
+type 8 0
+type 9 0
+type 10 0
+type 11 0
+type 12 0
+type 13 0
+type 14 0
+type 15 0
+type 16 0
+type 17 0
+type 18 0
+type 19 0
+type 20 0
+type 21 0
+type 22 0
+type 23 0
+type 24 0
+type 25 0
+type 26 0
+type 27 0
+type 28 0
+type 29 0
+type 30 0
+type 31 0
+type 32 0
+type 33 0
+type 34 0
+type 35 0
+type 36 0
+type 37 0
+type 38 0
+type 39 0
+type 40 0
+online 0 1
+online 1 1
+online 2 1
+online 3 0
+online 4 0
+online 5 0
+online 6 0
+online 7 0
+online 8 0
+online 9 0
+online 10 0
+online 11 0
+online 12 0
+online 13 0
+online 14 0
+online 15 0
+online 16 0
+online 17 0
+online 18 0
+online 19 0
+online 20 0
+online 21 0
+online 22 0
+online 23 0
+online 24 0
+online 25 0
+online 26 0
+online 27 0
+online 28 0
+online 29 0
+online 30 0
+online 31 0
+online 32 0
+online 33 0
+online 34 0
+online 35 0
+online 36 0
+online 37 0
+online 38 0
+online 39 0
+online 40 0
+name 0 Laptop
+name 1 ANONYMOUS
+name 2 Phone
+name 3 
+name 4 
+name 5 
+name 6 
+name 7 
+name 8 
+name 9 
+name 10 
+name 11 
+name 12 
+name 13 
+name 14 
+name 15 
+name 16 
+name 17 
+name 18 
+name 19 
+name 20 
+name 21 
+name 22 
+name 23 
+name 24 
+name 25 
+name 26 
+name 27 
+name 28 
+name 29 
+name 30 
+name 31 
+name 32 
+name 33 
+name 34 
+name 35 
+name 36 
+name 37 
+name 38 
+name 39 
+name 40 
+DevType 0 OTHER
+DevType 1 OTHER
+DevType 2 OTHER
+DevType 3 
+DevType 4 
+DevType 5 
+DevType 6 
+DevType 7 
+DevType 8 
+DevType 9 
+DevType 10 
+DevType 11 
+DevType 12 
+DevType 13 
+DevType 14 
+DevType 15 
+DevType 16 
+DevType 17 
+DevType 18 
+DevType 19 
+DevType 20 
+DevType 21 
+DevType 22 
+DevType 23 
+DevType 24 
+DevType 25 
+DevType 26 
+DevType 27 
+DevType 28 
+DevType 29 
+DevType 30 
+DevType 31 
+DevType 32 
+DevType 33 
+DevType 34 
+DevType 35 
+DevType 36 
+DevType 37 
+DevType 38 
+DevType 39 
+DevType 40 
+id 32|1,0,0
+uBand 0
+bEnabled 0
+uApMode 0
+uRegionIndex 2
+uChannel 0
+uBgnMode 5
+uChannelWidth 0
+uRTSThreshold 2346
+uFragThreashold 2346
+uBeaconInterval 100
+uPower 1
+uDTIMInterval 1
+bWMEEnabled 1
+bIsolationEnabled 0
+bShortPrmbleDisabled 0
+bShortGI 1
+bBridgeEnabled 1
+cBridgedSsid Example%20Net
+cBridgedBssid 02-00-00-00-05-c6
+uWepIndex 1
+uSecurityType 4
+cPassWD REDACTED
+uDetect 0
+uPSKEncryptType 3
+bSupportMesh 0
+cTPIE 
+uNodeId 0
+bConnHideSsid 0
+bSupportEasymesh 0
+bSupportMapIE 0
+reserved 0
+bTurboOn 0
+id 32|2,0,0
+uBand 1
+bEnabled 0
+uApMode 0
+uRegionIndex 2
+uChannel 0
+uBgnMode 104
+uChannelWidth 0
+uRTSThreshold 2346
+uFragThreashold 2346
+uBeaconInterval 100
+uPower 1
+uDTIMInterval 1
+bWMEEnabled 1
+bIsolationEnabled 0
+bShortPrmbleDisabled 0
+bShortGI 1
+bBridgeEnabled 1
+cBridgedSsid Example%20Net
+cBridgedBssid 02-00-00-00-05-c8
+uWepIndex 1
+uSecurityType 4
+cPassWD REDACTED
+uDetect 0
+uPSKEncryptType 3
+bSupportMesh 0
+cTPIE 
+uNodeId 0
+bConnHideSsid 0
+bSupportEasymesh 0
+bSupportMapIE 0
+reserved 0
+bTurboOn 0
+id 33|1,1,0
+uUnit 0
+cSsidPrefix 
+uRadiusIp 0.0.0.0
+uRadiusGKUpdateIntvl 0
+uPskGKUpdateIntvl 0
+uKeyLength 0 0
+uKeyLength 1 0
+uKeyLength 2 0
+uKeyLength 3 0
+cKeyVal 0 REDACTED
+cKeyVal 1 REDACTED
+cKeyVal 2 REDACTED
+cKeyVal 3 REDACTED
+uRadiusPort 1812
+uKeyType 1
+uDefaultKey 1
+bEnable 1
+bBcastSsid 1
+cSsid Example%20Net_EXT
+bSecurityEnable 1
+uAuthType 3
+uWEPSecOpt 3
+uRadiusSecOpt 3
+uPSKSecOpt 2
+uRadiusEncryptType 4
+uPSKEncryptType 3
+cRadiusSecret REDACTED
+cPskSecret REDACTED
+bSecCheck 0
+bEnabled 1
+bPinEnabled 0
+cUsrPIN REDACTED
+bConfigured 0
+bIsLocked 0
+id 33|2,1,0
+uUnit 0
+cSsidPrefix 
+uRadiusIp 0.0.0.0
+uRadiusGKUpdateIntvl 0
+uPskGKUpdateIntvl 0
+uKeyLength 0 0
+uKeyLength 1 0
+uKeyLength 2 0
+uKeyLength 3 0
+cKeyVal 0 REDACTED
+cKeyVal 1 REDACTED
+cKeyVal 2 REDACTED
+cKeyVal 3 REDACTED
+uRadiusPort 1812
+uKeyType 1
+uDefaultKey 1
+bEnable 1
+bBcastSsid 1
+cSsid Example%20Net_EXT
+bSecurityEnable 1
+uAuthType 3
+uWEPSecOpt 3
+uRadiusSecOpt 3
+uPSKSecOpt 2
+uRadiusEncryptType 4
+uPSKEncryptType 3
+cRadiusSecret REDACTED
+cPskSecret REDACTED
+bSecCheck 0
+bEnabled 1
+bPinEnabled 0
+cUsrPIN REDACTED
+bConfigured 0
+bIsLocked 0
