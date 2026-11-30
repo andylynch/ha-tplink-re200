@@ -43,8 +43,8 @@ async def test_device_registry(hass, setup_entry):
     assert device is not None
     assert device.manufacturer == "TP-Link"
     assert device.hw_version == "RE200 5.0"
-    # The IP the RE200 reports (not the configured host) is shown and linked.
-    assert device.model_id == "192.0.2.62"
+    # The Visit link uses the IP the RE200 reports, not the configured host.
+    assert device.model_id is None
     assert device.configuration_url == "http://192.0.2.62"
 
 
@@ -55,7 +55,6 @@ async def test_device_registry_follows_ip_change(hass, setup_entry, fake_router)
     device = dr.async_get(hass).async_get_device_by_identifier(
         ("tplink_re200", MAC), setup_entry.entry_id
     )
-    assert device.model_id == "192.0.2.63"
     assert device.configuration_url == "http://192.0.2.63"
     assert _state(hass, UPDATE).attributes["release_url"] == "http://192.0.2.63"
 

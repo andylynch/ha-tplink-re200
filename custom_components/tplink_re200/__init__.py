@@ -51,15 +51,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: RE200ConfigEntry) -> boo
 
     @callback
     def _sync_device_address() -> None:
-        """Keep the IP shown on the device card current if the RE200's address changes."""
+        """Keep the device card's Visit link current if the RE200's address changes."""
         if not coordinator.data:
             return
         registry = dr.async_get(hass)
         device = registry.async_get_device(identifiers={(DOMAIN, coordinator.data.device.mac)})
         url = device_url(coordinator)
-        ip = coordinator.data.device.ip
-        if device and (device.model_id != ip or device.configuration_url != url):
-            registry.async_update_device(device.id, model_id=ip, configuration_url=url)
+        if device and device.configuration_url != url:
+            registry.async_update_device(device.id, configuration_url=url)
 
     entry.async_on_unload(coordinator.async_add_listener(_sync_device_address))
     # Not awaited as part of setup: a cloud or no-internet failure must not fail the entry.

@@ -33,7 +33,5 @@ class RE200Entity(CoordinatorEntity[RE200Coordinator]):
             name="TP-Link RE200",
             hw_version=device.hw_version,
             sw_version=device.sw_version,
-            # HA's device card has no IP line; model_id shows as "RE200 (<ip>)".
-            model_id=device.ip,
             configuration_url=device_url(coordinator),
         )

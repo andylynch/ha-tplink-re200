@@ -57,7 +57,7 @@ the model without logging in, then shows a "Discovered" card that asks only for 
 | sensor | Connected clients | Count of online clients. Attribute `clients`: list of `mac`, `name`, `ip`, `band` (not stored by the recorder) |
 | sensor | Firmware version | Diagnostic; the installed version |
 | sensor | Channel 2.4 GHz / 5 GHz | |
-| sensor | IP address | Diagnostic. The device card also shows the IP next to the model (`model_id`), and its Visit link uses it; both follow IP changes |
+| sensor | IP address | Diagnostic. The device card's Visit link uses this IP and follows IP changes |
 | sensor | Uplink bands | Enum: none / 2.4 GHz / 5 GHz / both (block 122 `linkState`). Attribute: `high_speed_mode` |
 | switch | LED | Config; the status LED. Write verified on a real RE200 |
 | switch | Extended Wi-Fi 2.4 GHz / 5 GHz | Config; turns the extended network of that band on or off. See the note below |
