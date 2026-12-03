@@ -2,7 +2,7 @@
 
 ## 1. Prerequisites
 
-- [ ] 1.1 Finish, commit and archive `fix-spurious-reauth`; verify `openspec list` no longer shows it
+- [x] 1.1 Finish, commit and archive `fix-spurious-reauth`; verify `openspec list` no longer shows it
 - [x] 1.2 Before upgrading the firmware, keep a scrubbed snapshot of the 1.0.23 responses; verify it contains no passwords, PINs, Wi-Fi names or real MAC/IP addresses
 - [ ] 1.3 Upgrade the RE200 through the app or web UI (owner) and keep a scrubbed 1.0.50 snapshot; verify tests pass against both sets and entities read on the device
 
