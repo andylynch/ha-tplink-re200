@@ -20,6 +20,6 @@
 
 ## 4. Publish (each needs the owner's go-ahead)
 
-- [ ] 4.1 Owner chooses history rewrite or fresh repository, and the commit email; carry it out and verify the old values are absent from every published commit
-- [ ] 4.2 Make the repository public; verify CI including HACS validation passes
+- [x] 4.1 Owner chooses history rewrite or fresh repository, and the commit email; carry it out and verify the old values are absent from every published commit
+- [x] 4.2 Make the repository public; verify CI including HACS validation passes
 - [ ] 4.3 Tag and publish a release; verify HACS can install it as a custom repository
