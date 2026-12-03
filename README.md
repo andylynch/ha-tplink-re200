@@ -8,6 +8,12 @@ Rel.58303n and 1.1.0 Build 250829 Rel.52371n. Readings and the LED switch work o
 all three. The extended Wi-Fi switches
 have not been tested on the device.
 
+## Support
+
+Questions and reports from other owners: the
+[community forum thread](https://community.home-assistant.io/t/new-custom-integration-tp-link-re200-wifi-range-extender/1037813).
+Bugs: [GitHub issues](https://github.com/andylynch/ha-tplink-re200/issues).
+
 ## Install
 
 ### Marketplace (formerly HACS)
