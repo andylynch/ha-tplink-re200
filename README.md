@@ -18,7 +18,7 @@ Tested on: RE200 v5.0, firmware 1.0.23 Build 230418 Rel.60395n.
 Copy `custom_components/tplink_re200` to `/config/custom_components/` and restart Home Assistant.
 
 ## Configure
-ª
+
 Settings → Devices & services → Add integration → "TP-Link RE200".
 
 - Host: the extender's IP address.
@@ -30,8 +30,8 @@ Settings → Devices & services → Add integration → "TP-Link RE200".
   account, keep Home Assistant backups private.
 
 The integration polls every 5 minutes: it is meant for passive network monitoring, so client
-presence and uplink readings can be a few minutes old. Between polls it makes one small read every
-60 seconds, because the RE200 expires an idle session within about 5 minutes.
+presence and uplink readings can be a few minutes old. Each poll logs in, reads and logs out (the
+RE200 ends a session after about 4 to 5 minutes anyway).
 
 If the password later changes, Home Assistant starts a reauth flow after 3 polls in a row are
 refused as a wrong password (about 15 minutes). Other refused logins are retried at the next poll;
@@ -66,7 +66,7 @@ the model without logging in, then shows a "Discovered" card that asks only for 
 | sensor | IP address | Diagnostic. The device card's Visit link uses this IP and follows IP changes |
 | sensor | Gateway / Subnet mask / DNS servers | Diagnostic; the RE200's own LAN settings (block 4). Unused DNS slots are left out |
 | sensor | Addressing | Diagnostic; enum `dhcp` / `static` (block 4 `mode`; 0 = DHCP seen on a device, 1 = static assumed) |
-| sensor | Radio MAC 2.4 GHz / 5 GHz | Diagnostic; read once per session (`wlan getWirelessMac`) |
+| sensor | Radio MAC 2.4 GHz / 5 GHz | Diagnostic; read once per start (`wlan getWirelessMac`) |
 | sensor | Uplink access point 2.4 GHz / 5 GHz | Diagnostic; BSSID of the access point the RE200 is bridged to |
 | sensor | Firmware check / Last firmware check | Diagnostic; result (`up_to_date`, `update_available`, `no_internet`, `check_failed`) and time of the latest weekly check |
 | binary_sensor | Internet | Diagnostic, connectivity; the RE200's own online test (`main onlineTest`). Unknown if the answer is not 0 or 1 |
@@ -103,9 +103,9 @@ select the tracker, then enable it in its settings).
   network (its uplink), so you do not lose control of the extender.
 - **Restart**: the RE200 is offline for about a minute, so its entities show as unavailable until it
   is back.
-- Switches and Restart act at once, even while polling is standing aside (see Limitations): they
-  log in, which ends an app or web UI session. If a write finds the session dropped, the integration
-  logs in again and retries once. A failed write raises an error in Home Assistant.
+- Switches and Restart act at once: they log in, which ends an app or web UI session. If a write
+  fails, the integration logs in again and retries once. A failed write raises an error in Home
+  Assistant.
 - The switches are only created if the RE200 reports the matching setting at startup.
 
 ## Firmware updates
@@ -122,11 +122,11 @@ unofficial API, so re-test the integration after upgrading.
 - No uplink link rate / PHY rate.
 - No per-client signal or speed.
 - Uptime and traffic counters are always 0 on this firmware, so they are not exposed.
-- The RE200 allows one admin web session, and a new login takes it from whoever holds it. When a
-  poll or keep-alive read finds that the app or web UI has taken it, Home Assistant keeps its last
-  readings and does not log in again for 5 minutes. It notices within about a minute, so you get at
-  least 5 minutes, and up to about 10, before a poll logs you out. A weekly firmware check that
-  falls in that time is reported as failed.
+- The RE200 allows one admin web session, and a new login takes it from whoever holds it. **If you
+  are in the Tether app or web UI when Home Assistant polls (every 5 minutes), you are signed
+  out.** Home Assistant holds the session only for the moment of each poll. For longer work on the
+  RE200, disable the integration meanwhile. If you log in during a poll, Home Assistant keeps its
+  last readings and tries again at the next one.
 - The API is unofficial and undocumented; firmware updates may break it.
 - Other RE200 hardware versions are not supported (v1 to v4 use an older plain-cookie web UI).
 - The API returns the extended network Wi-Fi password and WPS PIN in plain text to any logged-in
@@ -146,7 +146,7 @@ python3.14 -m venv .venv && .venv/bin/pip install -r requirements_test.txt && .v
 ```
 
 The library's handled HTTP errors (for example the 401 when a browser takes the RE200's single
-admin session) are logged at debug level (logger `tplinkrouterc6u`); failures that persist surface
+admin session during a poll) are logged at debug level (logger `tplinkrouterc6u`); failures that persist surface
 through the normal Home Assistant update-failed messages.
 
 Fixtures in `tests/fixtures` are recorded from a real RE200 with secrets redacted and client

@@ -1,4 +1,4 @@
-"""Refused logins, reauthentication, polling and sharing the single admin session."""
+"""Refused logins, reauthentication, polling and use of the single admin session."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from custom_components.tplink_re200.api import (
     RE200Client,
     RE200ConnectionError,
     RE200LoginRefusedError,
-    RE200SessionTakenError,
+    RE200SessionError,
 )
 
 from .test_api import _conn_err, _http_401
@@ -33,6 +33,12 @@ def _reply(*lines: str):
 
 BUSY = ("00007", "00000", "00000", "salt", "table")
 LOCKED = ("00007", "00001", "00010", "salt", "table")
+
+
+def _http_status(status: int):
+    error = _http_401("")
+    error.__cause__.response.status_code = status
+    return error
 
 
 class Clock:
@@ -125,57 +131,70 @@ def test_lockout_pauses_logins(fake_router, clock):
     assert _logins(fake_router) == 2
 
 
+def _logouts(fake_router) -> int:
+    return sum(router.logout_calls for router in fake_router.instances)
+
+
+def test_each_poll_has_its_own_session(fake_router):
+    client = RE200Client("192.0.2.10", "pw")
+    for number in (1, 2):
+        assert client.fetch().device.mac
+        assert (_logins(fake_router), _logouts(fake_router)) == (number, number)
+    client.logout()  # nothing held, so nothing to close
+    assert _logouts(fake_router) == 2
+
+
+def test_firmware_check_has_its_own_session(fake_router):
+    RE200Client("192.0.2.10", "pw").check_firmware()
+    assert (_logins(fake_router), _logouts(fake_router)) == (1, 1)
+
+
+@pytest.mark.parametrize("operation", ["fetch", "check_firmware"])
 @pytest.mark.parametrize(
-    "error", [_http_401(), ValueError("Padding is incorrect.")], ids=["401", "unreadable"]
+    "error",
+    [_http_401(), _http_status(403), ValueError("Padding is incorrect.")],
+    ids=["401", "403", "unreadable"],
 )
-def test_taken_session_is_left_alone(fake_router, clock, error):
-    client = RE200Client("192.0.2.10", "pw")
-    client.fetch()
+def test_lost_session_is_not_taken_back(fake_router, operation, error):
     fake_router.post_errors = [error]
-    with pytest.raises(RE200SessionTakenError):
-        client.fetch()
-    clock.now += 200
-    with pytest.raises(RE200SessionTakenError):
-        client.fetch()
-    with pytest.raises(RE200SessionTakenError):
-        client.check_firmware()
-    client.logout()
-    assert _logins(fake_router) == 1
-    # Not logged in, so there is no session of ours to close.
-    assert fake_router.instances[0].logout_calls == 0
-    clock.now += 95  # a poll running slightly early still logs in
-    assert client.fetch().device.mac
-    assert _logins(fake_router) == 2
+    with pytest.raises(RE200SessionError):
+        getattr(RE200Client("192.0.2.10", "pw"), operation)()
+    assert (_logins(fake_router), _logouts(fake_router)) == (1, 1)
 
 
-def test_login_challenge_means_taken(fake_router, clock):
-    client = RE200Client("192.0.2.10", "pw")
-    client.fetch()
-    fake_router.challenges = 1
-    with pytest.raises(RE200SessionTakenError):
-        client.fetch()
-    assert _logins(fake_router) == 1
-
-
-def test_network_error_starts_no_wait(fake_router, clock):
-    client = RE200Client("192.0.2.10", "pw")
-    client.fetch()
+def test_failed_poll_logs_out(fake_router):
     fake_router.post_errors = [_conn_err()]
-    fake_router.authorize_errors = [_conn_err()]
     with pytest.raises(RE200ConnectionError):
-        client.fetch()
+        RE200Client("192.0.2.10", "pw").fetch()
+    assert (_logins(fake_router), _logouts(fake_router)) == (1, 1)
+
+
+def test_logout_failure_is_ignored(fake_router):
+    client = RE200Client("192.0.2.10", "pw")
+    with patch.object(fake_router, "logout", side_effect=_conn_err()):
+        assert client.fetch().device.mac
     assert client.fetch().device.mac
 
 
-def test_user_action_ignores_wait(fake_router, clock):
+def test_forbidden_login_is_a_connection_error(fake_router):
+    fake_router.authorize_errors = [_http_status(403)]
+    with pytest.raises(RE200ConnectionError):
+        RE200Client("192.0.2.10", "pw").fetch()
+
+
+@pytest.mark.parametrize("status", [401, 403])
+def test_write_retries_a_lost_session(fake_router, status):
     client = RE200Client("192.0.2.10", "pw")
-    client.fetch()
-    fake_router.challenges = 1
-    with pytest.raises(RE200SessionTakenError):
-        client.fetch()
+    fake_router.post_errors = [_http_status(status)]
     client.set_led(False)
-    assert _logins(fake_router) == 2
+    assert (_logins(fake_router), _logouts(fake_router)) == (2, 1)
     assert client.fetch().led_on is False
+
+
+def test_reboot_does_not_log_out(fake_router):
+    RE200Client("192.0.2.10", "pw").reboot()
+    fake_router.reboot.assert_called_once_with()
+    assert (_logins(fake_router), _logouts(fake_router)) == (1, 0)
 
 
 async def test_poll_interval(hass, setup_entry, fake_router):
@@ -187,47 +206,27 @@ async def test_poll_interval(hass, setup_entry, fake_router):
     assert coordinator.data.device.ip == "192.0.2.63"
 
 
-async def test_taken_session_keeps_readings(hass, setup_entry, fake_router, clock):
+async def test_lost_session_keeps_readings(hass, setup_entry, fake_router):
     logins = _logins(fake_router)
     fake_router.challenges = 1
     await _poll(hass, setup_entry)
     assert hass.states.get(CLIENTS).state == "3"
-    assert _logins(fake_router) == logins
-    clock.now += 300
+    assert _logins(fake_router) == logins + 1
     fake_router.authorize_errors = [_conn_err()]
     await _poll(hass, setup_entry)
     assert hass.states.get(CLIENTS).state == STATE_UNAVAILABLE
 
 
-async def test_switch_and_restart_during_wait(hass, setup_entry, fake_router, clock):
-    logins = _logins(fake_router)
-    fake_router.challenges = 1
-    await _poll(hass, setup_entry)
+async def test_switch_and_restart(hass, setup_entry, fake_router):
     await hass.services.async_call("switch", "turn_off", {"entity_id": LED}, blocking=True)
     await hass.async_block_till_done()
     assert hass.states.get(LED).state == STATE_OFF
-    assert _logins(fake_router) == logins + 1
-    fake_router.challenges = 1
-    await _poll(hass, setup_entry)
     await hass.services.async_call("button", "press", {"entity_id": RESTART}, blocking=True)
-    assert _logins(fake_router) == logins + 2
     fake_router.reboot.assert_called_once_with()
-
-
-async def test_firmware_check_waits(hass, setup_entry, fake_router, clock):
-    logins = _logins(fake_router)
-    commands = fake_router.fw_commands
-    fake_router.challenges = 1
-    await _poll(hass, setup_entry)
-    await setup_entry.runtime_data.firmware_coordinator.async_refresh()
-    assert setup_entry.runtime_data.firmware_coordinator.last_result == "check_failed"
-    assert fake_router.fw_commands == commands
-    assert _logins(fake_router) == logins
 
 
 async def test_firmware_refusal_does_not_start_reauth(hass, setup_entry, fake_router):
     for _ in range(4):
-        fake_router.post_errors = [_conn_err()]
         fake_router.authorize_errors = [_http_401()]
         await setup_entry.runtime_data.firmware_coordinator.async_refresh()
         await hass.async_block_till_done()
@@ -235,8 +234,7 @@ async def test_firmware_refusal_does_not_start_reauth(hass, setup_entry, fake_ro
 
 
 async def _rejected_poll(hass, entry, fake_router):
-    """Poll once with the password refused (logging out first so the poll logs in)."""
-    entry.runtime_data.client.logout()
+    """Poll once with the password refused."""
     fake_router.authorize_errors = [_http_401()]
     await _poll(hass, entry)
 
@@ -272,7 +270,6 @@ async def test_rejection_count_resets(hass, setup_entry, fake_router, between):
 
 
 async def test_busy_never_starts_reauth(hass, setup_entry, fake_router):
-    setup_entry.runtime_data.client.logout()
     for _ in range(5):
         fake_router.authorize_errors = [_reply(*BUSY)]
         await _poll(hass, setup_entry)
@@ -294,55 +291,7 @@ async def test_wrong_password_at_startup(hass, mock_entry, fake_router):
 
 
 async def test_write_refused_reports_failure(hass, setup_entry, fake_router):
-    setup_entry.runtime_data.client.logout()
     fake_router.authorize_errors = [_reply(*BUSY)]
     with pytest.raises(HomeAssistantError, match="Login refused"):
         await hass.services.async_call("switch", "turn_off", {"entity_id": LED}, blocking=True)
     assert not _reauth_flows(hass)
-
-
-def test_keep_alive_uses_session_without_logging_in(fake_router, clock):
-    client = RE200Client("192.0.2.10", "pw")
-    client.keep_alive()
-    assert _logins(fake_router) == 0
-    client.fetch()
-    fake_router.post_errors = [_conn_err()]
-    client.keep_alive()
-    assert not fake_router.post_errors  # it did make a request
-    assert client.fetch().device.mac  # and a network error started no wait
-    assert _logins(fake_router) == 1
-
-
-@pytest.mark.parametrize(
-    "error", [_http_401(), ValueError("Padding is incorrect.")], ids=["401", "unreadable"]
-)
-def test_keep_alive_notices_taken_session(fake_router, clock, error):
-    client = RE200Client("192.0.2.10", "pw")
-    client.fetch()
-    fake_router.post_errors = [error]
-    client.keep_alive()
-    # Waiting: neither the keep-alive nor a poll makes a request or logs in.
-    fake_router.post_errors = [_conn_err()]
-    client.keep_alive()
-    assert len(fake_router.post_errors) == 1
-    fake_router.post_errors = []
-    clock.now += 200
-    with pytest.raises(RE200SessionTakenError):
-        client.fetch()
-    assert _logins(fake_router) == 1
-    clock.now += 100
-    assert client.fetch().device.mac
-    assert _logins(fake_router) == 2
-
-
-async def test_keep_alive_timer(hass, setup_entry, fake_router):
-    client = setup_entry.runtime_data.client
-    with patch.object(client, "keep_alive") as keep_alive:
-        now = dt_util.utcnow()
-        async_fire_time_changed(hass, now + timedelta(seconds=61))
-        await hass.async_block_till_done(wait_background_tasks=True)
-        assert keep_alive.call_count == 1
-        assert await hass.config_entries.async_unload(setup_entry.entry_id)
-        async_fire_time_changed(hass, now + timedelta(seconds=180))
-        await hass.async_block_till_done(wait_background_tasks=True)
-        assert keep_alive.call_count == 1

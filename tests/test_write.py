@@ -62,7 +62,8 @@ async def test_write_relogs_in_on_challenge(hass, setup_entry, fake_router):
     logins = router.authorize_calls
     fake_router.challenges = 1
     await _call(hass, "switch", "turn_off", LED)
-    assert router.authorize_calls == logins + 1
+    # The write's login, its retry, and the refresh afterwards.
+    assert router.authorize_calls == logins + 3
     assert fake_router.writes == [("id 112|1,0,0\r\nenable 0\r\n", 1)]
     assert hass.states.get(LED).state == STATE_OFF
 
@@ -82,7 +83,6 @@ async def test_write_connection_error(hass, setup_entry, fake_router):
 
 
 async def test_write_auth_error_does_not_start_reauth(hass, setup_entry, fake_router):
-    fake_router.post_errors = [_http_401()]
     fake_router.authorize_errors = [_http_401()]
     with pytest.raises(HomeAssistantError):
         await hass.services.async_call("switch", "turn_off", {"entity_id": LED}, blocking=True)

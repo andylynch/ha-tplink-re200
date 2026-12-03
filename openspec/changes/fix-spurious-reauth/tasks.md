@@ -25,4 +25,11 @@
 ## 5. Integration check
 
 - [x] 5.1 Run `.venv/bin/pytest` and `ruff check`; verify both pass
-- [ ] 5.2 On the device, first leave Home Assistant alone for 15 minutes and verify readings refresh every 5 minutes; then log in with the app; verify the app stays logged in for at least 5 minutes, no reauth prompt appears and entities recover
+- [x] 5.2 On the device, leave Home Assistant alone for 15 minutes and verify readings refresh every 5 minutes; then log in with the app just after a poll and verify it stays logged in until the next poll, no reauth prompt appears and entities keep updating (Done 2026-12-03 with the web UI in place of the app: reads at 12:51 to 13:11; the browser was signed out by the 13:06 poll and stayed signed in until the next.)
+
+## 6. Short sessions (replaces the keep-alive and stand-aside of 4.2 and 4.4)
+
+- [x] 6.1 Record both session lifetime runs in `docs/API.md`; verify it no longer says a session can be kept alive
+- [x] 6.2 Log in and out around each poll, firmware check, write and Restart in `RE200Client`, and remove the keep-alive, its timer and the timed wait; verify tests for: logout after success and after failure, a logout error is ignored, no retry when a poll loses its session (401 and 403), previous readings kept, writes retry once, lockout and reauth threshold unchanged
+- [x] 6.3 Update `README.md` (session use, app sign-out, limitations); verify no keep-alive or stand-aside claim remains
+- [x] 6.4 Run `.venv/bin/pytest`, `.venv2611/bin/pytest` and `ruff check`, then deploy to Home Assistant and restart (with the owner's go-ahead); verify the config check passes and entities read, before doing 5.2

@@ -19,7 +19,7 @@ from .api import (
     RE200Data,
     RE200Error,
     RE200FirmwareCheckError,
-    RE200SessionTakenError,
+    RE200SessionError,
 )
 from .const import AUTH_FAILURE_LIMIT, DOMAIN, FIRMWARE_SCAN_INTERVAL, SCAN_INTERVAL
 
@@ -71,11 +71,11 @@ class RE200Coordinator(DataUpdateCoordinator[RE200Data]):
                 ) from err
             self._failures[entry_id] = count
             raise self._update_failed(err) from err
-        except RE200SessionTakenError as err:
+        except RE200SessionError as err:
             self._failures.pop(entry_id, None)
             if self.data is None:
                 raise self._update_failed(err) from err
-            # Someone is using the app or web UI: keep the last readings.
+            # Someone else logged in during the poll: keep the last readings.
             return self.data
         except RE200Error as err:
             self._failures.pop(entry_id, None)

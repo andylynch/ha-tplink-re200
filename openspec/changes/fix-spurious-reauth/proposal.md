@@ -12,8 +12,8 @@ Home Assistant asks for the RE200 password again although it has not changed, an
 - Pause login attempts for a while when the RE200 reports a lockout.
 - Writes and firmware checks no longer start reauthentication themselves.
 - Poll every 5 minutes instead of every 60 seconds: this is passive network monitoring.
-- Keep the session alive with one small read every 60 seconds between polls, because an idle session expires within about 5 minutes.
-- When the session has been taken, keep the last readings and wait 5 minutes before logging in again, so the app or web UI stays usable. Switches and Restart still act at once.
+- Hold the single admin session only for the moment of each poll, firmware check, switch change or Restart: log in, do the work, log out. Sessions end after about 4 to 5 minutes whatever is read, so one cannot be held between polls.
+- A session lost in the middle of a poll is not taken back until the next poll.
 
 ## Capabilities
 
@@ -31,4 +31,5 @@ None (no specs exist yet).
 - Tests, `README.md`, `docs/API.md`.
 - No new dependencies and no config entry migration.
 - A genuinely changed password is now reported after about 15 minutes instead of 1.
-- Readings, including client presence, can be about 5 minutes old, or about 10 after the session is taken.
+- Readings, including client presence, can be about 5 minutes old.
+- Each poll logs in, so a user in the app or web UI when a poll runs is signed out.

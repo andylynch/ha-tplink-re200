@@ -42,10 +42,17 @@ Every call is `POST http://<host>/?code=<op>&asyn=<0|1>[&id=<token>]`.
 A successful login takes the single admin session from whoever holds it: on 2026-12-03 a login
 from a script succeeded and the Tether app showed "network management force stopped".
 
-An idle session does not last 5 minutes: on 2026-12-03, with Home Assistant disabled and the app
-and web UI kept off the device, a read 310 s after the previous one failed (the exact error and the
-timeout length were not captured). While logged in, the integration therefore runs
-`main lan -gwlinkstatus` every 60 s to keep the session.
+A session lasts only about 4 to 5 minutes, whatever is done with it. Measured on 2026-12-03
+(firmware 1.0.23), with Home Assistant disabled and the app and web UI kept off the device:
+
+| Between login and the end | Last good read | First failed read |
+|---------------------------|----------------|-------------------|
+| Nothing | at login | 310 s |
+| `main lan -gwlinkstatus` every 60 s | 180 s | 240 s |
+| Block `112\|1,0,0` read every 60 s | 240 s | 300 s (HTTP 401) |
+
+The exact cutoff is unknown. Because a session cannot be held between polls, the integration logs
+in, works and logs out each time.
 
 ### Refused logins
 
@@ -169,9 +176,10 @@ request returns HTTP 200 with a login challenge instead of the data:
 00007\r\n00003\r\n00001\r\n<salt>\r\n<table>\r\n00000
 ```
 
-A poll, firmware check or keep-alive read that gets this (or a 401, or a body that cannot be decrypted) assumes
-someone else has taken the session and does not log in again for 5 minutes. A write logs in again at
-once and retries once.
+A held session has also been answered with HTTP 403, seen once just after another login and
+logout. A poll or firmware check that gets the challenge, a 401, a 403 or a body that cannot be
+decrypted after logging in does not log in again; the next poll does. A write logs in again at once
+and retries once.
 
 ### Other blocks
 

@@ -26,16 +26,8 @@ PASSWORD_SELECTOR = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWO
 
 
 def _validate(host: str, password: str) -> RE200Data:
-    """Log in and fetch once (blocking)."""
-    client = RE200Client(host, password)
-    try:
-        client.login()
-        return client.fetch()
-    finally:
-        try:
-            client.logout()
-        except Exception:  # noqa: BLE001
-            _LOGGER.debug("Logout after validation failed", exc_info=True)
+    """Log in, fetch once and log out (blocking)."""
+    return RE200Client(host, password).fetch()
 
 
 class RE200ConfigFlow(ConfigFlow, domain=DOMAIN):

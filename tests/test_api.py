@@ -130,35 +130,20 @@ def test_non_ok_raises():
 
 def test_fetch(fake_router):
     client = RE200Client("192.0.2.10", "pw")
-    client.login()
     data = client.fetch()
     assert data.uplinks["5g"].signal == 43
     assert data.gateway_link is True
     assert fake_router.instances[0].authorize_calls == 1
+    assert fake_router.instances[0].logout_calls == 1
 
 
-def test_fetch_logs_in_if_needed(fake_router):
+def test_failed_fetch_is_not_retried(fake_router):
     client = RE200Client("192.0.2.10", "pw")
-    client.fetch()
-    assert fake_router.instances[0].authorize_calls == 1
-
-
-def test_reauth_once_then_success(fake_router):
-    client = RE200Client("192.0.2.10", "pw")
-    client.login()
-    fake_router.post_errors = [ClientException("session gone")]
-    data = client.fetch()
-    assert data.device.mac == "02:00:00:00:01:d8"
-    assert fake_router.instances[0].authorize_calls == 2
-
-
-def test_reauth_once_then_raises(fake_router):
-    client = RE200Client("192.0.2.10", "pw")
-    client.login()
-    fake_router.post_errors = [ClientException("a"), ClientException("b")]
+    fake_router.post_errors = [ClientException("a")]
     with pytest.raises(RE200ConnectionError):
         client.fetch()
-    assert fake_router.instances[0].authorize_calls == 2
+    assert fake_router.instances[0].authorize_calls == 1
+    assert client.fetch().device.mac == "02:00:00:00:01:d8"
 
 
 def test_login_401_is_auth_error(fake_router):
@@ -291,13 +276,11 @@ def test_check_firmware_timeout_raises(fake_router):
         RE200Client("192.0.2.10", "pw").check_firmware(INSTALLED, poll_interval=1.5, timeout=6)
 
 
-def test_check_firmware_reauths_once(fake_router):
-    client = RE200Client("192.0.2.10", "pw")
-    client.login()
-    fake_router.post_errors = [ClientException("session gone")]
-    check = client.check_firmware(INSTALLED)
-    assert check.update_available is True
-    assert fake_router.instances[0].authorize_calls == 2
+def test_failed_firmware_check_is_not_retried(fake_router):
+    fake_router.post_errors = [ClientException("a")]
+    with pytest.raises(RE200ConnectionError):
+        RE200Client("192.0.2.10", "pw").check_firmware(INSTALLED)
+    assert fake_router.instances[0].authorize_calls == 1
 
 
 def test_new_fields_parsed(read_text, instr):

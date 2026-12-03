@@ -202,7 +202,8 @@ async def test_unload(hass, setup_entry, fake_router):
     assert await hass.config_entries.async_unload(setup_entry.entry_id)
     await hass.async_block_till_done()
     assert setup_entry.state is ConfigEntryState.NOT_LOADED
-    assert fake_router.instances[0].logout_calls == 1
+    router = fake_router.instances[0]
+    assert router.logout_calls == router.authorize_calls
 
 
 async def test_setup_retry_on_connection_error(hass, mock_entry, fake_router):

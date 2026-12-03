@@ -13,47 +13,47 @@ The system SHALL read the RE200 on a 5-minute schedule.
 - **WHEN** 5 minutes have passed since the previous scheduled poll
 - **THEN** the system polls the RE200 again
 
-### Requirement: The session is kept alive between polls
-While logged in, the system SHALL make one small read every 60 seconds. This read MUST NOT log in or change any readings.
+### Requirement: The session is held only while in use
+For each poll, firmware check, switch change and Restart the system SHALL log in, do the work and log out. The system MUST NOT contact the RE200 with a session between these.
 
-#### Scenario: Idle between polls
-- **WHEN** nobody else logs in between two scheduled polls
-- **THEN** the second poll reads with the same session and refreshes the readings
+#### Scenario: Scheduled poll
+- **WHEN** a poll runs
+- **THEN** the system logs in, reads and logs out
 
-#### Scenario: Not logged in
-- **WHEN** the system has no session, including during a wait or after a lockout
-- **THEN** no keep-alive read is made
+#### Scenario: Between polls
+- **WHEN** the user logs in to the app or web UI between two polls
+- **THEN** the system leaves that session alone until its next poll
 
-#### Scenario: Device unreachable
-- **WHEN** a keep-alive read cannot reach the RE200
-- **THEN** no wait starts and the next scheduled poll reports the outcome
+#### Scenario: Work fails after login
+- **WHEN** a read or change fails after a successful login
+- **THEN** the system still attempts to log out
 
-### Requirement: A taken session is left alone
-When a poll, firmware check or keep-alive read finds an established session no longer valid, the system SHALL NOT log in again from polls or firmware checks for 5 minutes from that moment.
+#### Scenario: Logout fails
+- **WHEN** the work succeeds but logging out fails
+- **THEN** the result of the work stands
 
-#### Scenario: Another login takes the session
-- **WHEN** a poll or keep-alive read finds the session taken
-- **THEN** no login is attempted and entities keep their last readings
+### Requirement: A session lost during a poll is not taken back
+When a poll or firmware check loses its session after logging in (a login challenge, HTTP 401 or 403, or an unreadable reply), the system SHALL NOT log in again for that poll or check.
 
-#### Scenario: Wait ends
-- **WHEN** the next poll runs 5 minutes or more after the session was found taken
-- **THEN** the system logs in and refreshes the readings
+#### Scenario: Another login during a poll
+- **WHEN** a poll loses its session and earlier readings exist
+- **THEN** entities keep their last readings and the next scheduled poll logs in again
 
-#### Scenario: Still unreadable after the wait
-- **WHEN** the login or read after the wait fails
-- **THEN** entities become unavailable, subject to the device-authentication rules
+#### Scenario: Lost during the first read
+- **WHEN** a poll loses its session and there are no earlier readings
+- **THEN** the poll fails and is retried later
 
-#### Scenario: Firmware check during the wait
-- **WHEN** a firmware check is due during the wait
-- **THEN** it reports a failed check without logging in
+#### Scenario: Lost during a firmware check
+- **WHEN** a firmware check loses its session
+- **THEN** it reports a failed check
 
 #### Scenario: Network failure
 - **WHEN** the RE200 cannot be reached
-- **THEN** no wait starts and the failure is reported as usual
+- **THEN** the failure is reported as usual
 
 ### Requirement: User actions are not delayed
-A switch change or Restart requested in Home Assistant SHALL log in immediately, including during the wait.
+A switch change or Restart requested in Home Assistant SHALL log in immediately, and SHALL retry once if the session is lost while doing it.
 
-#### Scenario: Switch during the wait
-- **WHEN** the user toggles a switch during the wait
-- **THEN** the system logs in, applies the change and refreshes the readings
+#### Scenario: Switch change
+- **WHEN** the user toggles a switch
+- **THEN** the system logs in, applies the change, refreshes the readings and logs out
