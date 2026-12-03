@@ -54,7 +54,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: RE200ConfigEntry) -> boo
         if not coordinator.data:
             return
         registry = dr.async_get(hass)
-        device = registry.async_get_device(identifiers={(DOMAIN, coordinator.data.device.mac)})
+        device = registry.async_get_device_by_identifier(
+            (DOMAIN, coordinator.data.device.mac), entry.entry_id
+        )
         url = device_url(coordinator)
         if device and device.configuration_url != url:
             registry.async_update_device(device.id, configuration_url=url)

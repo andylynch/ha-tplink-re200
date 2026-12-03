@@ -15,22 +15,27 @@ _SPEC = importlib.util.spec_from_file_location(
 snapshot_script = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(snapshot_script)
 
-PRIVATE = (
-    "hunter2",
-    "12345670",
-    "brand-new-value",
-    "Example%20Net",
-    "Example Net",
-    "02-00-00-00-01",
-    "02-00-00-00-05",
-    "192.0.2.",
-    "Laptop",
-)
+# Made-up "private" values, put into the fixtures before taking the snapshot.
+SUBSTITUTES = {
+    "Example%20Net": "Secret%20Home",
+    "02-00-00-00-01": "aa-bb-cc-dd-ee",
+    "02-00-00-00-05": "aa-bb-cc-11-22",
+    "192.0.2.": "10.99.88.",
+    "Laptop": "Privatename",
+}
+PRIVATE = ("hunter2", "12345670", "brand-new-value", "Secret Home", *SUBSTITUTES.values())
+
+
+def _make_private(text: str) -> str:
+    for placeholder, private in SUBSTITUTES.items():
+        text = text.replace(placeholder, private)
+    return text
 
 
 def test_snapshot_is_scrubbed_and_still_parses(fake_router, tmp_path):
+    fake_router.instr = {k: _make_private(v) for k, v in fake_router.instr.items()}
     fake_router.read_text = (
-        fake_router.read_text.rstrip()
+        _make_private(fake_router.read_text).rstrip()
         + "\r\nid 33|9,1,0\r\ncPskSecret hunter2\r\ncUsrPIN 12345670\r\n"
         + "someFutureKey brand-new-value\r\ntableKey 0 brand-new-value\r\n"
     )

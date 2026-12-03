@@ -3,7 +3,9 @@
 A Home Assistant custom integration (`tplink_re200`) for the TP-Link RE200 v5 range extender.
 It polls the extender's local web API (no cloud) and exposes uplink and client state.
 
-Tested on: RE200 v5.0, firmware 1.0.23 Build 230418 Rel.60395n.
+Tested on one RE200 v5.0, with firmware 1.0.23 Build 230418 Rel.60395n and 1.0.50 Build 250821
+Rel.58303n. Readings and the LED switch work on the device with both. The extended Wi-Fi switches
+have not been tested on the device.
 
 ## Install
 
@@ -120,8 +122,8 @@ unofficial API, so re-test the integration after upgrading.
 ## Limitations
 
 - No uplink link rate / PHY rate.
-- No per-client signal or speed.
-- Uptime and traffic counters are always 0 on this firmware, so they are not exposed.
+- Per-client signal and speed are not exposed (firmware 1.0.50 reports them; 1.0.23 does not).
+- Uptime and traffic counters are always 0 on firmware 1.0.23, so they are not exposed.
 - The RE200 allows one admin web session, and a new login takes it from whoever holds it. **If you
   are in the Tether app or web UI when Home Assistant polls (every 5 minutes), you are signed
   out.** Home Assistant holds the session only for the moment of each poll. For longer work on the

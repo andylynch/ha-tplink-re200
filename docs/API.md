@@ -217,8 +217,9 @@ Response: `00000\r\n<value>`.
 ## Not available
 
 - Uplink link rate / PHY rate
-- Per-client signal or speed
-- Uptime and traffic counters (always 0)
+- Per-client signal or speed on 1.0.23. 1.0.50 adds `aveRssi`, `phyMode`, `rxRate` and `txRate`
+  to block 13; their values have not been examined and the integration does not read them
+- Uptime and traffic counters (always 0 on 1.0.23)
 - Any official, documented API
 
 ## Example real values (2026-11-30)
