@@ -383,15 +383,17 @@ def _parse_radio_macs(instr: dict[str, str]) -> dict[str, str]:
 
 
 def _parse_online(value: str | None) -> bool | None:
-    """Return the online test result: 1 = internet reachable, 0 = not, else unknown."""
+    """Return the online test result as the RE200's web UI reads it.
+
+    2 = connected, 1 = still connecting (unknown), any other number = disconnected.
+    """
     value = (value or "").strip()
-    if value == "1":
-        return True
-    if value == "0":
-        return False
-    if value:
-        _LOGGER.debug("Unrecognised online test result %r", value)
-    return None
+    result = _to_int(value)
+    if result is None:
+        if value:
+            _LOGGER.debug("Unreadable online test result %r", value)
+        return None
+    return None if result == 1 else result == 2
 
 
 def _firmware_block(text: str) -> dict[str, Any]:

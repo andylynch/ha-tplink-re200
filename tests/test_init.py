@@ -348,7 +348,14 @@ async def test_radio_macs_read_once(hass, setup_entry, fake_router):
 
 @pytest.mark.parametrize(
     ("online", "expected"),
-    [("00000\r\n0", STATE_OFF), ("00000\r\nweird", "unknown"), ("00001\r\n", "unknown")],
+    [
+        ("00000\r\n2", STATE_ON),
+        ("00000\r\n1", "unknown"),
+        ("00000\r\n0", STATE_OFF),
+        ("00000\r\n3", STATE_OFF),
+        ("00000\r\nweird", "unknown"),
+        ("00001\r\n", "unknown"),
+    ],
 )
 async def test_internet_sensor_tolerates_odd_answers(
     hass, mock_entry, fake_router, online, expected

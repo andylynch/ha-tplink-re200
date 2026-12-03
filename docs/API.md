@@ -208,7 +208,7 @@ Response: `00000\r\n<value>`.
 | `wlan channel 2g\|5g` | Current channel. |
 | `wlan getWirelessMac 2g\|5g` | Radio MAC. |
 | `wlan scan ...` / `wlan scanStatus ...` | Site survey. |
-| `main onlineTest` | Internet check. The integration reads `1` as online and `0` as offline (format not yet confirmed on the device). |
+| `main onlineTest` | Internet check. As the web UI's network map reads it: 2 = connected (seen on the device), 1 = connecting, anything else = disconnected. |
 | `main cloud -fw_checkFwVersion` | Starts a firmware check against TP-Link's cloud (returns `00000` at once); poll block 66 until `status` is 5 (or >= 20000 on failure). |
 | `main cloud -fw_downloadFw` | Starts the firmware download and install. Not used by the integration. |
 | `main device -get` | Device info: `SoftVer`, `hardVer`, `ModelName`, `sid`, `cid` (region), `sidSuffix`. |

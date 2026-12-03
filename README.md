@@ -69,7 +69,7 @@ the model without logging in, then shows a "Discovered" card that asks only for 
 | sensor | Radio MAC 2.4 GHz / 5 GHz | Diagnostic; read once per start (`wlan getWirelessMac`) |
 | sensor | Uplink access point 2.4 GHz / 5 GHz | Diagnostic; BSSID of the access point the RE200 is bridged to |
 | sensor | Firmware check / Last firmware check | Diagnostic; result (`up_to_date`, `update_available`, `no_internet`, `check_failed`) and time of the latest weekly check |
-| binary_sensor | Internet | Diagnostic, connectivity; the RE200's own online test (`main onlineTest`). Unknown if the answer is not 0 or 1 |
+| binary_sensor | Internet | Diagnostic, connectivity; the RE200's own online test (`main onlineTest`). 2 = connected, other numbers = disconnected; unknown while connecting (1) or if the test fails |
 | sensor | Uplink bands | Enum: none / 2.4 GHz / 5 GHz / both (block 122 `linkState`). Attribute: `high_speed_mode` |
 | switch | LED | Config; the status LED. Write verified on a real RE200 |
 | switch | Extended Wi-Fi 2.4 GHz / 5 GHz | Config; turns the extended network of that band on or off. See the note below |

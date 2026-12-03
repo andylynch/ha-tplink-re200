@@ -8,5 +8,5 @@
   "wlan channel 5g": "00000\r\n116",
   "wlan getWirelessMac 2g": "00000\r\n02-00-00-00-01-d8\n",
   "wlan getWirelessMac 5g": "00000\r\n02-00-00-00-01-d9\n",
-  "main onlineTest": "00000\r\n1"
+  "main onlineTest": "00000\r\n2"
 }
