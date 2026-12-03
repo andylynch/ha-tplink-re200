@@ -1,1 +1,1 @@
-tests/fixtures/*.txt -text
+tests/fixtures/**/*.txt -text

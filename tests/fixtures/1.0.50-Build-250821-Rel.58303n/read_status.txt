@@ -1,0 +1,680 @@
+00000
+id 0|1,0,0
+fullName TP-Link%20Wireless%20Extender%20RE200
+facturer TP-Link
+modelName RE200
+modelVer 5
+softVer 1.0.50%20Build%20250821%20Rel.58303n
+hardVer %20RE200%205.0
+prodId 0x2000005
+cloudShouldActive 1
+countryId 0x0
+specialId 0x5545
+countryCode 0x4b55
+mainVer 0x5a010032
+minorVer 0x1
+oemId REDACTED
+deviceId REDACTED
+hardwareId REDACTED
+firmwareId REDACTED
+oem_id REDACTED
+facturerType 0
+id 1|1,0,0
+oldAuthKey 
+setWzd 1
+mode 3
+logLevel 3
+fastpath 1
+mac 0 02-00-00-00-01-d8
+mac 1 00-00-00-00-00-00
+authKey REDACTED
+id 4|1,0,0
+ip 192.0.2.62
+mask 255.255.255.0
+gateway 192.0.2.1
+dns 0 192.0.2.1
+dns 1 0.0.0.0
+mode 0
+id 13|1,0,0
+ip 0 192.0.2.213
+ip 1 192.0.2.92
+ip 2 0.0.0.0
+ip 3 0.0.0.0
+ip 4 0.0.0.0
+ip 5 0.0.0.0
+ip 6 0.0.0.0
+ip 7 0.0.0.0
+ip 8 0.0.0.0
+ip 9 0.0.0.0
+ip 10 0.0.0.0
+ip 11 0.0.0.0
+ip 12 0.0.0.0
+ip 13 0.0.0.0
+ip 14 0.0.0.0
+ip 15 0.0.0.0
+ip 16 0.0.0.0
+ip 17 0.0.0.0
+ip 18 0.0.0.0
+ip 19 0.0.0.0
+ip 20 0.0.0.0
+ip 21 0.0.0.0
+ip 22 0.0.0.0
+ip 23 0.0.0.0
+ip 24 0.0.0.0
+ip 25 0.0.0.0
+ip 26 0.0.0.0
+ip 27 0.0.0.0
+ip 28 0.0.0.0
+ip 29 0.0.0.0
+ip 30 0.0.0.0
+ip 31 0.0.0.0
+ip 32 0.0.0.0
+ip 33 0.0.0.0
+ip 34 0.0.0.0
+ip 35 0.0.0.0
+ip 36 0.0.0.0
+ip 37 0.0.0.0
+ip 38 0.0.0.0
+ip 39 0.0.0.0
+ip 40 0.0.0.0
+mac 0 02-00-00-00-02-ff
+mac 1 02-00-00-00-03-dc
+mac 2 00-00-00-00-00-00
+mac 3 00-00-00-00-00-00
+mac 4 00-00-00-00-00-00
+mac 5 00-00-00-00-00-00
+mac 6 00-00-00-00-00-00
+mac 7 00-00-00-00-00-00
+mac 8 00-00-00-00-00-00
+mac 9 00-00-00-00-00-00
+mac 10 00-00-00-00-00-00
+mac 11 00-00-00-00-00-00
+mac 12 00-00-00-00-00-00
+mac 13 00-00-00-00-00-00
+mac 14 00-00-00-00-00-00
+mac 15 00-00-00-00-00-00
+mac 16 00-00-00-00-00-00
+mac 17 00-00-00-00-00-00
+mac 18 00-00-00-00-00-00
+mac 19 00-00-00-00-00-00
+mac 20 00-00-00-00-00-00
+mac 21 00-00-00-00-00-00
+mac 22 00-00-00-00-00-00
+mac 23 00-00-00-00-00-00
+mac 24 00-00-00-00-00-00
+mac 25 00-00-00-00-00-00
+mac 26 00-00-00-00-00-00
+mac 27 00-00-00-00-00-00
+mac 28 00-00-00-00-00-00
+mac 29 00-00-00-00-00-00
+mac 30 00-00-00-00-00-00
+mac 31 00-00-00-00-00-00
+mac 32 00-00-00-00-00-00
+mac 33 00-00-00-00-00-00
+mac 34 00-00-00-00-00-00
+mac 35 00-00-00-00-00-00
+mac 36 00-00-00-00-00-00
+mac 37 00-00-00-00-00-00
+mac 38 00-00-00-00-00-00
+mac 39 00-00-00-00-00-00
+mac 40 00-00-00-00-00-00
+phyMode 0 REDACTED
+phyMode 1 REDACTED
+phyMode 2 REDACTED
+phyMode 3 REDACTED
+phyMode 4 REDACTED
+phyMode 5 REDACTED
+phyMode 6 REDACTED
+phyMode 7 REDACTED
+phyMode 8 REDACTED
+phyMode 9 REDACTED
+phyMode 10 REDACTED
+phyMode 11 REDACTED
+phyMode 12 REDACTED
+phyMode 13 REDACTED
+phyMode 14 REDACTED
+phyMode 15 REDACTED
+phyMode 16 REDACTED
+phyMode 17 REDACTED
+phyMode 18 REDACTED
+phyMode 19 REDACTED
+phyMode 20 REDACTED
+phyMode 21 REDACTED
+phyMode 22 REDACTED
+phyMode 23 REDACTED
+phyMode 24 REDACTED
+phyMode 25 REDACTED
+phyMode 26 REDACTED
+phyMode 27 REDACTED
+phyMode 28 REDACTED
+phyMode 29 REDACTED
+phyMode 30 REDACTED
+phyMode 31 REDACTED
+phyMode 32 REDACTED
+phyMode 33 REDACTED
+phyMode 34 REDACTED
+phyMode 35 REDACTED
+phyMode 36 REDACTED
+phyMode 37 REDACTED
+phyMode 38 REDACTED
+phyMode 39 REDACTED
+phyMode 40 REDACTED
+aveRssi 0 REDACTED
+aveRssi 1 REDACTED
+aveRssi 2 REDACTED
+aveRssi 3 REDACTED
+aveRssi 4 REDACTED
+aveRssi 5 REDACTED
+aveRssi 6 REDACTED
+aveRssi 7 REDACTED
+aveRssi 8 REDACTED
+aveRssi 9 REDACTED
+aveRssi 10 REDACTED
+aveRssi 11 REDACTED
+aveRssi 12 REDACTED
+aveRssi 13 REDACTED
+aveRssi 14 REDACTED
+aveRssi 15 REDACTED
+aveRssi 16 REDACTED
+aveRssi 17 REDACTED
+aveRssi 18 REDACTED
+aveRssi 19 REDACTED
+aveRssi 20 REDACTED
+aveRssi 21 REDACTED
+aveRssi 22 REDACTED
+aveRssi 23 REDACTED
+aveRssi 24 REDACTED
+aveRssi 25 REDACTED
+aveRssi 26 REDACTED
+aveRssi 27 REDACTED
+aveRssi 28 REDACTED
+aveRssi 29 REDACTED
+aveRssi 30 REDACTED
+aveRssi 31 REDACTED
+aveRssi 32 REDACTED
+aveRssi 33 REDACTED
+aveRssi 34 REDACTED
+aveRssi 35 REDACTED
+aveRssi 36 REDACTED
+aveRssi 37 REDACTED
+aveRssi 38 REDACTED
+aveRssi 39 REDACTED
+aveRssi 40 REDACTED
+bindEntry 0 REDACTED
+bindEntry 1 REDACTED
+bindEntry 2 REDACTED
+bindEntry 3 REDACTED
+bindEntry 4 REDACTED
+bindEntry 5 REDACTED
+bindEntry 6 REDACTED
+bindEntry 7 REDACTED
+bindEntry 8 REDACTED
+bindEntry 9 REDACTED
+bindEntry 10 REDACTED
+bindEntry 11 REDACTED
+bindEntry 12 REDACTED
+bindEntry 13 REDACTED
+bindEntry 14 REDACTED
+bindEntry 15 REDACTED
+bindEntry 16 REDACTED
+bindEntry 17 REDACTED
+bindEntry 18 REDACTED
+bindEntry 19 REDACTED
+bindEntry 20 REDACTED
+bindEntry 21 REDACTED
+bindEntry 22 REDACTED
+bindEntry 23 REDACTED
+bindEntry 24 REDACTED
+bindEntry 25 REDACTED
+bindEntry 26 REDACTED
+bindEntry 27 REDACTED
+bindEntry 28 REDACTED
+bindEntry 29 REDACTED
+bindEntry 30 REDACTED
+bindEntry 31 REDACTED
+bindEntry 32 REDACTED
+bindEntry 33 REDACTED
+bindEntry 34 REDACTED
+bindEntry 35 REDACTED
+bindEntry 36 REDACTED
+bindEntry 37 REDACTED
+bindEntry 38 REDACTED
+bindEntry 39 REDACTED
+bindEntry 40 REDACTED
+staMgtEntry 0 REDACTED
+staMgtEntry 1 REDACTED
+staMgtEntry 2 REDACTED
+staMgtEntry 3 REDACTED
+staMgtEntry 4 REDACTED
+staMgtEntry 5 REDACTED
+staMgtEntry 6 REDACTED
+staMgtEntry 7 REDACTED
+staMgtEntry 8 REDACTED
+staMgtEntry 9 REDACTED
+staMgtEntry 10 REDACTED
+staMgtEntry 11 REDACTED
+staMgtEntry 12 REDACTED
+staMgtEntry 13 REDACTED
+staMgtEntry 14 REDACTED
+staMgtEntry 15 REDACTED
+staMgtEntry 16 REDACTED
+staMgtEntry 17 REDACTED
+staMgtEntry 18 REDACTED
+staMgtEntry 19 REDACTED
+staMgtEntry 20 REDACTED
+staMgtEntry 21 REDACTED
+staMgtEntry 22 REDACTED
+staMgtEntry 23 REDACTED
+staMgtEntry 24 REDACTED
+staMgtEntry 25 REDACTED
+staMgtEntry 26 REDACTED
+staMgtEntry 27 REDACTED
+staMgtEntry 28 REDACTED
+staMgtEntry 29 REDACTED
+staMgtEntry 30 REDACTED
+staMgtEntry 31 REDACTED
+staMgtEntry 32 REDACTED
+staMgtEntry 33 REDACTED
+staMgtEntry 34 REDACTED
+staMgtEntry 35 REDACTED
+staMgtEntry 36 REDACTED
+staMgtEntry 37 REDACTED
+staMgtEntry 38 REDACTED
+staMgtEntry 39 REDACTED
+staMgtEntry 40 REDACTED
+type 0 1
+type 1 3
+type 2 0
+type 3 0
+type 4 0
+type 5 0
+type 6 0
+type 7 0
+type 8 0
+type 9 0
+type 10 0
+type 11 0
+type 12 0
+type 13 0
+type 14 0
+type 15 0
+type 16 0
+type 17 0
+type 18 0
+type 19 0
+type 20 0
+type 21 0
+type 22 0
+type 23 0
+type 24 0
+type 25 0
+type 26 0
+type 27 0
+type 28 0
+type 29 0
+type 30 0
+type 31 0
+type 32 0
+type 33 0
+type 34 0
+type 35 0
+type 36 0
+type 37 0
+type 38 0
+type 39 0
+type 40 0
+online 0 1
+online 1 1
+online 2 0
+online 3 0
+online 4 0
+online 5 0
+online 6 0
+online 7 0
+online 8 0
+online 9 0
+online 10 0
+online 11 0
+online 12 0
+online 13 0
+online 14 0
+online 15 0
+online 16 0
+online 17 0
+online 18 0
+online 19 0
+online 20 0
+online 21 0
+online 22 0
+online 23 0
+online 24 0
+online 25 0
+online 26 0
+online 27 0
+online 28 0
+online 29 0
+online 30 0
+online 31 0
+online 32 0
+online 33 0
+online 34 0
+online 35 0
+online 36 0
+online 37 0
+online 38 0
+online 39 0
+online 40 0
+name 0 Client1
+name 1 Client2
+name 2 
+name 3 
+name 4 
+name 5 
+name 6 
+name 7 
+name 8 
+name 9 
+name 10 
+name 11 
+name 12 
+name 13 
+name 14 
+name 15 
+name 16 
+name 17 
+name 18 
+name 19 
+name 20 
+name 21 
+name 22 
+name 23 
+name 24 
+name 25 
+name 26 
+name 27 
+name 28 
+name 29 
+name 30 
+name 31 
+name 32 
+name 33 
+name 34 
+name 35 
+name 36 
+name 37 
+name 38 
+name 39 
+name 40 
+DevType 0 OTHER
+DevType 1 OTHER
+DevType 2 
+DevType 3 
+DevType 4 
+DevType 5 
+DevType 6 
+DevType 7 
+DevType 8 
+DevType 9 
+DevType 10 
+DevType 11 
+DevType 12 
+DevType 13 
+DevType 14 
+DevType 15 
+DevType 16 
+DevType 17 
+DevType 18 
+DevType 19 
+DevType 20 
+DevType 21 
+DevType 22 
+DevType 23 
+DevType 24 
+DevType 25 
+DevType 26 
+DevType 27 
+DevType 28 
+DevType 29 
+DevType 30 
+DevType 31 
+DevType 32 
+DevType 33 
+DevType 34 
+DevType 35 
+DevType 36 
+DevType 37 
+DevType 38 
+DevType 39 
+DevType 40 
+txRate 0 REDACTED
+txRate 1 REDACTED
+txRate 2 REDACTED
+txRate 3 REDACTED
+txRate 4 REDACTED
+txRate 5 REDACTED
+txRate 6 REDACTED
+txRate 7 REDACTED
+txRate 8 REDACTED
+txRate 9 REDACTED
+txRate 10 REDACTED
+txRate 11 REDACTED
+txRate 12 REDACTED
+txRate 13 REDACTED
+txRate 14 REDACTED
+txRate 15 REDACTED
+txRate 16 REDACTED
+txRate 17 REDACTED
+txRate 18 REDACTED
+txRate 19 REDACTED
+txRate 20 REDACTED
+txRate 21 REDACTED
+txRate 22 REDACTED
+txRate 23 REDACTED
+txRate 24 REDACTED
+txRate 25 REDACTED
+txRate 26 REDACTED
+txRate 27 REDACTED
+txRate 28 REDACTED
+txRate 29 REDACTED
+txRate 30 REDACTED
+txRate 31 REDACTED
+txRate 32 REDACTED
+txRate 33 REDACTED
+txRate 34 REDACTED
+txRate 35 REDACTED
+txRate 36 REDACTED
+txRate 37 REDACTED
+txRate 38 REDACTED
+txRate 39 REDACTED
+txRate 40 REDACTED
+rxRate 0 REDACTED
+rxRate 1 REDACTED
+rxRate 2 REDACTED
+rxRate 3 REDACTED
+rxRate 4 REDACTED
+rxRate 5 REDACTED
+rxRate 6 REDACTED
+rxRate 7 REDACTED
+rxRate 8 REDACTED
+rxRate 9 REDACTED
+rxRate 10 REDACTED
+rxRate 11 REDACTED
+rxRate 12 REDACTED
+rxRate 13 REDACTED
+rxRate 14 REDACTED
+rxRate 15 REDACTED
+rxRate 16 REDACTED
+rxRate 17 REDACTED
+rxRate 18 REDACTED
+rxRate 19 REDACTED
+rxRate 20 REDACTED
+rxRate 21 REDACTED
+rxRate 22 REDACTED
+rxRate 23 REDACTED
+rxRate 24 REDACTED
+rxRate 25 REDACTED
+rxRate 26 REDACTED
+rxRate 27 REDACTED
+rxRate 28 REDACTED
+rxRate 29 REDACTED
+rxRate 30 REDACTED
+rxRate 31 REDACTED
+rxRate 32 REDACTED
+rxRate 33 REDACTED
+rxRate 34 REDACTED
+rxRate 35 REDACTED
+rxRate 36 REDACTED
+rxRate 37 REDACTED
+rxRate 38 REDACTED
+rxRate 39 REDACTED
+rxRate 40 REDACTED
+id 32|1,0,0
+uBand 0
+bEnabled 0
+uApMode 0
+uRegionIndex 2
+uChannel 0
+uBgnMode 5
+uChannelWidth 0
+uRTSThreshold 2346
+uFragThreashold 2346
+uBeaconInterval 100
+uPower 1
+uDTIMInterval 1
+bWMEEnabled 1
+bIsolationEnabled 0
+bShortPrmbleDisabled 0
+bShortGI 1
+bBridgeEnabled 1
+cBridgedSsid ExampleNet
+cBridgedBssid 02-00-00-00-04-c6
+uWepIndex 1
+uSecurityType 4
+cPassWD REDACTED
+uDetect 0
+uPSKEncryptType 3
+bSupportMesh 0
+cTPIE 
+uNodeId 0
+bConnHideSsid 0
+bSupportEasymesh 0
+bSupportMapIE 0
+reserved REDACTED
+bTurboOn 0
+bMumimo REDACTED
+id 32|2,0,0
+uBand 1
+bEnabled 0
+uApMode 0
+uRegionIndex 2
+uChannel 0
+uBgnMode 104
+uChannelWidth 0
+uRTSThreshold 2346
+uFragThreashold 2346
+uBeaconInterval 100
+uPower 1
+uDTIMInterval 1
+bWMEEnabled 1
+bIsolationEnabled 0
+bShortPrmbleDisabled 0
+bShortGI 1
+bBridgeEnabled 1
+cBridgedSsid ExampleNet
+cBridgedBssid 02-00-00-00-04-c8
+uWepIndex 1
+uSecurityType 4
+cPassWD REDACTED
+uDetect 0
+uPSKEncryptType 3
+bSupportMesh 0
+cTPIE 
+uNodeId 0
+bConnHideSsid 0
+bSupportEasymesh 0
+bSupportMapIE 0
+reserved REDACTED
+bTurboOn 0
+bMumimo REDACTED
+id 33|1,1,0
+uUnit 0
+cSsidPrefix 
+uRadiusIp 0.0.0.0
+uRadiusGKUpdateIntvl 0
+uPskGKUpdateIntvl 0
+uKeyLength 0 0
+uKeyLength 1 0
+uKeyLength 2 0
+uKeyLength 3 0
+cKeyVal 0 
+cKeyVal 1 
+cKeyVal 2 
+cKeyVal 3 
+uRadiusPort 1812
+uKeyType 1
+uDefaultKey 1
+bEnable 1
+bBcastSsid 1
+cSsid ExampleNet_EXT
+bSecurityEnable 1
+uAuthType 3
+uWEPSecOpt 3
+uRadiusSecOpt 3
+uPSKSecOpt 2
+uRadiusEncryptType 4
+uPSKEncryptType 3
+cRadiusSecret 
+cPskSecret REDACTED
+bSecCheck 0
+bEnabled 1
+bPinEnabled 0
+cUsrPIN REDACTED
+bConfigured 0
+bIsLocked 0
+bMumimo REDACTED
+secFollow REDACTED
+id 33|2,1,0
+uUnit 0
+cSsidPrefix 
+uRadiusIp 0.0.0.0
+uRadiusGKUpdateIntvl 0
+uPskGKUpdateIntvl 0
+uKeyLength 0 0
+uKeyLength 1 0
+uKeyLength 2 0
+uKeyLength 3 0
+cKeyVal 0 
+cKeyVal 1 
+cKeyVal 2 
+cKeyVal 3 
+uRadiusPort 1812
+uKeyType 1
+uDefaultKey 1
+bEnable 1
+bBcastSsid 1
+cSsid ExampleNet_EXT
+bSecurityEnable 1
+uAuthType 3
+uWEPSecOpt 3
+uRadiusSecOpt 3
+uPSKSecOpt 2
+uRadiusEncryptType 4
+uPSKEncryptType 3
+cRadiusSecret 
+cPskSecret REDACTED
+bSecCheck 0
+bEnabled 1
+bPinEnabled 0
+cUsrPIN REDACTED
+bConfigured 0
+bIsLocked 0
+bMumimo REDACTED
+secFollow REDACTED
+id 112|1,0,0
+enable 1
+id 122|1,0,0
+enable 0
+configType 0
+mode 0
+linkState 3
+previousLink 51
