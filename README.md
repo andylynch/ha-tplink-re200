@@ -9,9 +9,9 @@ have not been tested on the device.
 
 ## Install
 
-### HACS
+### Marketplace (formerly HACS)
 
-1. HACS → three-dot menu → Custom repositories.
+1. Marketplace → three-dot menu → Custom repositories.
 2. Add `https://github.com/andylynch/ha-tplink-re200`, category Integration.
 3. Download "TP-Link RE200", then restart Home Assistant.
 

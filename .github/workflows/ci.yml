@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: home-assistant/actions/hassfest@master
-      # HACS can only validate public repositories; this runs once the repo is made public.
+      # HACS (Marketplace) validation only works on public repositories.
       - uses: hacs/action@main
         if: ${{ !github.event.repository.private }}
         with:
