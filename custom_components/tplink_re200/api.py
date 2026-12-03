@@ -7,6 +7,7 @@ import re
 import threading
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from time import monotonic as _monotonic
 from time import sleep as _sleep
 from typing import Any, TypeVar
 from urllib.parse import unquote
@@ -64,6 +65,21 @@ ONLINE_TEST_COMMAND = "main onlineTest"
 # Block 4 `mode`: 0 = address from the router's DHCP, 1 = static (1 not seen on a device).
 ADDRESSING_MODES = {0: "dhcp", 1: "static"}
 STATUS_OK = "00000"
+# First line of a login challenge: the session is gone, or (on a 401) a login was refused.
+STATUS_UNAUTHORISED = "00007"
+# Second line of a refused login, as the web UI reads it. Only these mean a wrong password:
+# 6 always, 3 and 5 when the third line (failed attempts) is above zero.
+REFUSAL_WRONG_PASSWORD = 6
+REFUSAL_COUNTED_PASSWORD = frozenset({3, 5})
+REFUSAL_LOCKED = 1
+# No login attempts for this long after a lockout reply.
+LOCKOUT_PAUSE = 600.0
+# A harmless command that needs a session, run between polls so the session does not expire.
+KEEP_ALIVE_COMMAND = "main lan -gwlinkstatus"
+# Polls leave a taken session alone for this long, so the app or web UI stays usable.
+SESSION_WAIT = 300.0
+# A poll scheduled one wait later may run marginally early; do not make it wait another round.
+SESSION_WAIT_TOLERANCE = 10.0
 EMPTY_MAC = "00-00-00-00-00-00"
 BANDS = ("2g", "5g")
 
@@ -88,7 +104,15 @@ class RE200Error(Exception):
 
 
 class RE200AuthError(RE200Error):
-    """Authentication failed."""
+    """The RE200 rejected the password."""
+
+
+class RE200LoginRefusedError(RE200Error):
+    """The RE200 refused a login for a reason other than a wrong password."""
+
+
+class RE200SessionTakenError(RE200Error):
+    """The session was taken; polls are leaving it alone for a while."""
 
 
 class RE200ConnectionError(RE200Error):
@@ -97,6 +121,16 @@ class RE200ConnectionError(RE200Error):
 
 class RE200ResponseError(RE200Error):
     """The device returned an error status or unparsable data."""
+
+
+class RE200SessionError(RE200ResponseError):
+    """The logged-in session is no longer valid."""
+
+
+def _status_error(status: str) -> RE200ResponseError:
+    """Return the error for a response whose status line is not OK."""
+    kind = RE200SessionError if status.strip() == STATUS_UNAUTHORISED else RE200ResponseError
+    return kind(f"Device returned error status: {status!r}")
 
 
 class RE200FirmwareCheckError(RE200ResponseError):
@@ -202,7 +236,7 @@ def parse_instr(text: str) -> str:
     """Parse a command response and return the stripped value."""
     lines = text.replace("\r\n", "\n").split("\n")
     if not lines or lines[0].strip() != STATUS_OK:
-        raise RE200ResponseError(f"Device returned error status: {lines[0]!r}")
+        raise _status_error(lines[0] if lines else "")
     return "\n".join(lines[1:]).strip()
 
 
@@ -214,7 +248,7 @@ def parse_blocks(text: str) -> dict[str, dict[str, Any]]:
     """
     lines = text.replace("\r\n", "\n").split("\n")
     if not lines or lines[0].strip() != STATUS_OK:
-        raise RE200ResponseError(f"Device returned error status: {lines[0]!r}")
+        raise _status_error(lines[0] if lines else "")
 
     blocks: dict[str, dict[str, Any]] = {}
     current: dict[str, Any] | None = None
@@ -399,16 +433,42 @@ def parse_firmware_block(text: str, installed: str | None) -> FirmwareCheck:
 
 
 def _map_exception(err: ClientException) -> RE200Error:
-    """Map a library exception to our own error types."""
+    """Map a library exception from a logged-in request to our own error types."""
     cause = err.__cause__
     response = getattr(cause, "response", None)
     if isinstance(cause, HTTPError) and response is not None:
         if response.status_code == 401:
-            return RE200AuthError("Invalid password")
+            return RE200SessionError("HTTP 401")
         return RE200ConnectionError(f"HTTP {response.status_code}")
     if cause is not None:
         return RE200ConnectionError(str(cause))
     return RE200ConnectionError(str(err))
+
+
+def _refusal_codes(text: str) -> list[str]:
+    """Return the status codes heading a refused login.
+
+    Later lines are per-session strings and are never kept.
+    """
+    codes: list[str] = []
+    for line in text.splitlines()[:3]:
+        if len(line) != 5 or not line.isdigit():
+            break
+        codes.append(line)
+    return codes
+
+
+def _is_wrong_password(codes: list[str]) -> bool:
+    if len(codes) < 2 or codes[0] != STATUS_UNAUTHORISED:
+        return False
+    reason = int(codes[1])
+    if reason == REFUSAL_WRONG_PASSWORD:
+        return True
+    return reason in REFUSAL_COUNTED_PASSWORD and len(codes) > 2 and int(codes[2]) > 0
+
+
+def _is_lockout(codes: list[str]) -> bool:
+    return len(codes) > 1 and codes[0] == STATUS_UNAUTHORISED and int(codes[1]) == REFUSAL_LOCKED
 
 
 def probe_model(host: str, timeout: float = 5) -> str | None:
@@ -446,6 +506,11 @@ class RE200Client:
             f"http://{host}", password, logger=library_logger(), timeout=10
         )
         self._logged_in = False
+        # Monotonic deadlines: no logins after a lockout; no polling logins after a taken session.
+        self._locked_until: float | None = None
+        self._wait_until: float | None = None
+        # Called after every successful login.
+        self.on_login: Callable[[], None] | None = None
         # The radio MACs never change: read them once per client.
         self._radio_macs: dict[str, str] = {}
         # One session, several coordinators: never interleave requests.
@@ -457,22 +522,41 @@ class RE200Client:
             self._login()
 
     def _login(self) -> None:
+        if self._locked_until is not None and _monotonic() < self._locked_until:
+            self._logged_in = False
+            raise RE200LoginRefusedError("Login is locked out; waiting before trying again")
         try:
             self._router.authorize()
         except ClientException as err:
             self._logged_in = False
-            raise _map_exception(err) from err
+            raise self._map_login_exception(err) from err
         except requests.RequestException as err:
             # The library does not wrap its first request (session init).
             self._logged_in = False
             raise RE200ConnectionError(str(err)) from err
         self._logged_in = True
+        self._locked_until = self._wait_until = None
+        if self.on_login:
+            self.on_login()
+
+    def _map_login_exception(self, err: ClientException) -> RE200Error:
+        """Classify a failed login by the RE200's reply, not by the HTTP status alone."""
+        response = getattr(err.__cause__, "response", None)
+        if response is None or response.status_code != 401:
+            return _map_exception(err)
+        codes = _refusal_codes(response.text)
+        if _is_wrong_password(codes):
+            return RE200AuthError("The RE200 rejected the password")
+        if _is_lockout(codes):
+            self._locked_until = _monotonic() + LOCKOUT_PAUSE
+        return RE200LoginRefusedError(f"Login refused (codes: {' '.join(codes) or 'none'})")
 
     def logout(self) -> None:
-        """Log out of the device."""
+        """Log out of the device, if logged in."""
         with self._lock:
-            self._logged_in = False
-            self._router.logout()
+            if self._logged_in:
+                self._logged_in = False
+                self._router.logout()
 
     def _read(self) -> RE200Data:
         try:
@@ -496,7 +580,7 @@ class RE200Client:
             raise _map_exception(err) from err
         except (ValueError, TypeError, UnicodeDecodeError) as err:
             # An undecryptable body usually means the session was replaced.
-            raise RE200ResponseError(f"Unreadable response: {err}") from err
+            raise RE200SessionError(f"Unreadable response: {err}") from err
         return build_data(text, instr)
 
     def _cmd(self, command: str) -> str:
@@ -522,10 +606,54 @@ class RE200Client:
             self._login()
             return func()
 
-    def fetch(self) -> RE200Data:
-        """Fetch all data, re-authenticating once if the session is stale."""
+    def _stand_aside(self, err: RE200SessionError) -> None:
+        """Give up a session someone else has taken, and leave it with them for a while."""
+        _LOGGER.debug("Session no longer valid (%s); leaving it alone for a while", err)
+        self._logged_in = False
+        self._wait_until = _monotonic() + SESSION_WAIT
+
+    def keep_alive(self) -> None:
+        """Make one small read so an idle session does not expire. Never logs in."""
         with self._lock:
-            return self._with_session(self._read)
+            if not self._logged_in:
+                return
+            try:
+                try:
+                    self._cmd(KEEP_ALIVE_COMMAND)
+                except ClientException as err:
+                    raise _map_exception(err) from err
+                except (ValueError, TypeError, UnicodeDecodeError) as err:
+                    raise RE200SessionError(f"Unreadable response: {err}") from err
+            except RE200SessionError as err:
+                self._stand_aside(err)
+            except RE200Error as err:
+                # The next poll reports a device that stays unreachable.
+                _LOGGER.debug("Keep-alive failed: %s", err)
+
+    def _in_background(self, func: Callable[[], _T]) -> _T:
+        """Run func for a poll, standing aside if someone else has taken the session."""
+        if self._wait_until is not None:
+            if _monotonic() < self._wait_until - SESSION_WAIT_TOLERANCE:
+                raise RE200SessionTakenError("The session was taken; waiting before logging in")
+            self._wait_until = None
+        if not self._logged_in:
+            self._login()
+            return func()
+        try:
+            return func()
+        except RE200SessionError as err:
+            self._stand_aside(err)
+            message = "The session was taken; waiting before logging in"
+            raise RE200SessionTakenError(message) from err
+        except RE200Error as err:
+            _LOGGER.debug("Request failed (%s); re-authenticating once", err)
+            self._login()
+            return func()
+
+    def fetch(self) -> RE200Data:
+        """Poll all data. A taken session is not taken back until the wait is over."""
+        with self._lock:
+            return self._in_background(self._read)
 
     def _write_block(self, block: str, key: str, value: int) -> None:
         body = f"id {block}\r\n{key} {value}\r\n"
@@ -534,7 +662,7 @@ class RE200Client:
         except ClientException as err:
             raise _map_exception(err) from err
         except (ValueError, TypeError, UnicodeDecodeError) as err:
-            raise RE200ResponseError(f"Unreadable response: {err}") from err
+            raise RE200SessionError(f"Unreadable response: {err}") from err
         # A dropped session answers with a login challenge: not "00000", so it raises here.
         parse_instr(text)
 
@@ -570,7 +698,7 @@ class RE200Client:
         except ClientException as err:
             raise _map_exception(err) from err
         except (ValueError, TypeError, UnicodeDecodeError) as err:
-            raise RE200ResponseError(f"Unreadable response: {err}") from err
+            raise RE200SessionError(f"Unreadable response: {err}") from err
         return _to_int(_scalar(_firmware_block(text), "status")), text
 
     def _check_firmware(
@@ -581,7 +709,7 @@ class RE200Client:
         except ClientException as err:
             raise _map_exception(err) from err
         except (ValueError, TypeError, UnicodeDecodeError) as err:
-            raise RE200ResponseError(f"Unreadable response: {err}") from err
+            raise RE200SessionError(f"Unreadable response: {err}") from err
         waited = 0.0
         while True:
             _sleep(poll_interval)
@@ -602,6 +730,6 @@ class RE200Client:
     ) -> FirmwareCheck:
         """Ask the RE200 to check TP-Link's cloud for new firmware and wait for the result."""
         with self._lock:
-            return self._with_session(
+            return self._in_background(
                 lambda: self._check_firmware(installed, poll_interval, timeout)
             )

@@ -16,6 +16,8 @@ from custom_components.tplink_re200.api import build_data
 from custom_components.tplink_re200.const import DOMAIN
 
 LOGIN_CHALLENGE = "00007\r\n00003\r\n00001\r\nsalt\r\ntable\r\n00000"
+# Reply to a login with a wrong password, as recorded from the device.
+WRONG_PASSWORD = LOGIN_CHALLENGE
 FIXTURES = Path(__file__).parent / "fixtures"
 MAC = "02:00:00:00:01:d8"
 HOST = "192.0.2.10"

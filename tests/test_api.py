@@ -22,14 +22,15 @@ from custom_components.tplink_re200.api import (
     signal_to_bars,
 )
 
-from .conftest import read_fixture  # noqa: E402,I001
+from .conftest import WRONG_PASSWORD, read_fixture  # noqa: E402,I001
 
 SECRET_WORDS = ("cPassWD", "cPskSecret", "cUsrPIN", "cKeyVal", "authKey", "cRadiusSecret")
 
 
-def _http_401() -> ClientException:
+def _http_401(body: str = WRONG_PASSWORD) -> ClientException:
     resp = Response()
     resp.status_code = 401
+    resp._content = body.encode()
     err = ClientException("Network error")
     err.__cause__ = HTTPError("401", response=resp)
     return err
@@ -170,30 +171,6 @@ def test_login_network_error(fake_router):
     fake_router.authorize_errors = [_conn_err()]
     with pytest.raises(RE200ConnectionError):
         RE200Client("192.0.2.10", "pw").login()
-
-
-def test_fetch_reauths_on_undecryptable_response(read_text, instr) -> None:
-    """A garbage (undecryptable) body after login triggers one re-login."""
-    from unittest.mock import MagicMock, patch
-
-    from custom_components.tplink_re200.api import RE200Client
-
-    router = MagicMock()
-    calls = {"n": 0}
-
-    def post(text, code=2, asyn=1):
-        calls["n"] += 1
-        if calls["n"] == 1:
-            raise ValueError("Padding is incorrect.")
-        return read_text if code == 2 else instr[text]
-
-    router._post_data.side_effect = post
-    with patch("custom_components.tplink_re200.api.TplinkRE330Router", return_value=router):
-        client = RE200Client("192.0.2.62", "pw")
-        client.login()
-        data = client.fetch()
-    assert router.authorize.call_count == 2
-    assert data.uplinks["5g"].signal == 43
 
 
 def _probe_response(text: str, status: int = 200) -> MagicMock:

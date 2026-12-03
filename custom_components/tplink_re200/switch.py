@@ -13,7 +13,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import RE200ConfigEntry
-from .api import RE200AuthError, RE200Client, RE200Data, RE200Error
+from .api import RE200Client, RE200Data, RE200Error
 from .const import DOMAIN
 from .coordinator import RE200Coordinator
 from .entity import RE200Entity
@@ -109,8 +109,6 @@ async def async_write(
     try:
         await hass.async_add_executor_job(func, coordinator.client, *args)
     except RE200Error as err:
-        if isinstance(err, RE200AuthError):
-            coordinator.config_entry.async_start_reauth(hass)
         raise HomeAssistantError(
             translation_domain=DOMAIN,
             translation_key="write_failed",

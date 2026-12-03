@@ -5,14 +5,16 @@ from __future__ import annotations
 import contextlib
 import logging
 from dataclasses import dataclass
+from datetime import datetime
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, Platform
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers.event import async_track_time_interval
 
 from .api import RE200Client
-from .const import DOMAIN
+from .const import DOMAIN, KEEP_ALIVE_INTERVAL
 from .coordinator import RE200Coordinator, RE200FirmwareCoordinator
 from .entity import device_url
 
@@ -61,6 +63,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: RE200ConfigEntry) -> boo
             registry.async_update_device(device.id, configuration_url=url)
 
     entry.async_on_unload(coordinator.async_add_listener(_sync_device_address))
+
+    async def _keep_alive(_now: datetime) -> None:
+        await hass.async_add_executor_job(client.keep_alive)
+
+    entry.async_on_unload(
+        async_track_time_interval(hass, _keep_alive, KEEP_ALIVE_INTERVAL, cancel_on_shutdown=True)
+    )
     # Not awaited as part of setup: a cloud or no-internet failure must not fail the entry.
     entry.async_create_background_task(
         hass, firmware_coordinator.async_refresh(), f"{DOMAIN} first firmware check"

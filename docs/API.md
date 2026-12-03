@@ -36,8 +36,37 @@ Every call is `POST http://<host>/?code=<op>&asyn=<0|1>[&id=<token>]`.
 | 3 | Compute the token (below) | Sent as `&id=<token>` on every later call. |
 | 4 | `POST ?code=16`, body `get` | RSA exponent, modulus and sequence number. |
 | 5 | Client side | Generate an AES key and IV. |
-| 6 | `POST ?code=7&asyn=0&id=<token>` | 200 = logged in; 401 = wrong password (body carries attempt/lockout codes). |
+| 6 | `POST ?code=7&asyn=0&id=<token>` | 200 = logged in; 401 = refused (see Refused logins). |
 | 7 | `POST ?code=16&id=<token>`, body `set <RSA-encrypted AES key string>` | AES key installed for the session. |
+
+A successful login takes the single admin session from whoever holds it: on 2026-12-03 a login
+from a script succeeded and the Tether app showed "network management force stopped".
+
+An idle session does not last 5 minutes: on 2026-12-03, with Home Assistant disabled and the app
+and web UI kept off the device, a read 310 s after the previous one failed (the exact error and the
+timeout length were not captured). While logged in, the integration therefore runs
+`main lan -gwlinkstatus` every 60 s to keep the session.
+
+### Refused logins
+
+The 401 body is plain text: `00007`, a sub-code, for some sub-codes the number of failed attempts,
+then per-session strings. Recorded for one wrong password at step 6 (2026-12-03):
+`00007`, `00003`, `00001`, two per-session strings, `00000`.
+
+Sub-codes as the web UI JavaScript reads them (only 3 has been seen from the device):
+
+| Sub-code | Web UI behaviour |
+|----------|------------------|
+| 0 | "Unable to log in. Please try again later." |
+| 1 | Locked out after 10 attempts ("try again in 2 hours") |
+| 2 | "Timeout. Please log in again." |
+| 3, 5 | Wrong password, if the attempt count is above 0 |
+| 4 | No message |
+| 6 | Wrong password |
+
+The integration treats only 6, and 3 or 5 with a count above 0, as a wrong password, and asks for
+the password after 3 such polls in a row. Note that the challenge recorded for a dropped session
+(below) carries the same `00003` / `00001`.
 
 ### Token
 
@@ -140,8 +169,9 @@ request returns HTTP 200 with a login challenge instead of the data:
 00007\r\n00003\r\n00001\r\n<salt>\r\n<table>\r\n00000
 ```
 
-The first line is not `00000`, so the integration treats it as an error, logs in again and retries
-once.
+A poll, firmware check or keep-alive read that gets this (or a 401, or a body that cannot be decrypted) assumes
+someone else has taken the session and does not log in again for 5 minutes. A write logs in again at
+once and retries once.
 
 ### Other blocks
 

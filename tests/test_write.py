@@ -81,14 +81,13 @@ async def test_write_connection_error(hass, setup_entry, fake_router):
         await hass.services.async_call("switch", "turn_off", {"entity_id": LED}, blocking=True)
 
 
-async def test_write_auth_error_starts_reauth(hass, setup_entry, fake_router):
+async def test_write_auth_error_does_not_start_reauth(hass, setup_entry, fake_router):
     fake_router.post_errors = [_http_401()]
     fake_router.authorize_errors = [_http_401()]
     with pytest.raises(HomeAssistantError):
         await hass.services.async_call("switch", "turn_off", {"entity_id": LED}, blocking=True)
     await hass.async_block_till_done()
-    flows = hass.config_entries.flow.async_progress_by_handler("tplink_re200")
-    assert any(f["context"]["source"] == "reauth" for f in flows)
+    assert not hass.config_entries.flow.async_progress_by_handler("tplink_re200")
 
 
 async def test_restart_failure_raises(hass, setup_entry, fake_router):

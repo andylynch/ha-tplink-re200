@@ -10,7 +10,6 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
 from .conftest import MAC, enable_trackers
-from .test_api import _http_401
 
 
 def _state(hass, entity_id):
@@ -197,14 +196,6 @@ async def test_new_client_added_dynamically(hass, setup_entry, fake_router):
     ]
     assert len(entries) == 4
     assert len(hass.states.async_all("device_tracker")) == 3
-
-
-async def test_auth_failure_starts_reauth(hass, setup_entry, fake_router):
-    fake_router.post_errors = [_http_401()]
-    fake_router.authorize_errors = [_http_401()]
-    await _poll(hass, setup_entry)
-    flows = hass.config_entries.flow.async_progress_by_handler("tplink_re200")
-    assert any(f["context"]["source"] == "reauth" for f in flows)
 
 
 async def test_unload(hass, setup_entry, fake_router):
