@@ -1,0 +1,24 @@
+# Tasks
+
+## 1. Prerequisites
+
+- [ ] 1.1 Finish, commit and archive `fix-spurious-reauth`; verify `openspec list` no longer shows it
+- [ ] 1.2 Before upgrading the firmware, keep a scrubbed snapshot of the 1.0.23 responses; verify it contains no passwords, PINs, Wi-Fi names or real MAC/IP addresses
+- [ ] 1.3 Upgrade the RE200 through the app or web UI (owner) and keep a scrubbed 1.0.50 snapshot; verify tests pass against both sets and entities read on the device
+
+## 2. Remove home network details
+
+- [ ] 2.1 Replace Wi-Fi name, BSSIDs, device MACs, LAN addresses and client names in fixtures, tests and docs; verify `.venv/bin/pytest` passes and a search for the old values finds nothing
+- [ ] 2.2 Retake `docs/images/discovery-card.png` with a made-up address and the icon showing; verify by viewing it
+- [ ] 2.3 Audit all tracked files, including `openspec/`, and the full history for secrets and personal details; verify the findings are listed for the owner
+
+## 3. Release metadata
+
+- [ ] 3.1 Set the version, add `codeowners`, and state in `README.md` what is tested (including that extended Wi-Fi switching is untested on the device); verify tests and `ruff check` pass
+- [ ] 3.2 Add repository topics; verify with `gh repo view`
+
+## 4. Publish (each needs the owner's go-ahead)
+
+- [ ] 4.1 Owner chooses history rewrite or fresh repository, and the commit email; carry it out and verify the old values are absent from every published commit
+- [ ] 4.2 Make the repository public; verify CI including HACS validation passes
+- [ ] 4.3 Tag and publish a release; verify HACS can install it as a custom repository
