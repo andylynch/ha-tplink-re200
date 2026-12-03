@@ -9,14 +9,14 @@
 ## 2. Remove home network details
 
 - [x] 2.1 Replace Wi-Fi name, BSSIDs, device MACs, LAN addresses and client names in fixtures, tests and docs; verify `.venv/bin/pytest` passes and a search for the old values finds nothing
-- [ ] 2.2 Retake `docs/images/discovery-card.png` with a made-up address and the icon showing; verify by viewing it
+- [x] 2.2 ~~Retake `docs/images/discovery-card.png` with a made-up address and the icon showing; verify by viewing it~~ Skipped by the owner on 2026-12-03; the existing screenshot is kept
 - [x] 2.3 Audit all tracked files, including `openspec/`, and the full history for secrets and personal details; verify the findings are listed for the owner
 
 ## 3. Release metadata
 
 - [x] 3.1 Set the version, add `codeowners`, and state in `README.md` what is tested (including that extended Wi-Fi switching is untested on the device); verify tests and `ruff check` pass
-- [ ] 3.2 Add repository topics; verify with `gh repo view`
-- [ ] 3.3 Replace the deprecated `async_get_device` call in `__init__.py` (stops working in Home Assistant 2027.8); verify tests pass and the warning is gone from the log
+- [x] 3.2 Add repository topics; verify with `gh repo view`
+- [x] 3.3 Replace the deprecated `async_get_device` call in `__init__.py` (stops working in Home Assistant 2027.8); verify tests pass and the warning is gone from the log
 
 ## 4. Publish (each needs the owner's go-ahead)
 
