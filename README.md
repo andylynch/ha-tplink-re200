@@ -3,8 +3,9 @@
 A Home Assistant custom integration (`tplink_re200`) for the TP-Link RE200 v5 range extender.
 It polls the extender's local web API (no cloud) and exposes uplink and client state.
 
-Tested on one RE200 v5.0, with firmware 1.0.23 Build 230418 Rel.60395n and 1.0.50 Build 250821
-Rel.58303n. Readings and the LED switch work on the device with both. The extended Wi-Fi switches
+Tested on one RE200 v5.0, with firmware 1.0.23 Build 230418 Rel.60395n, 1.0.50 Build 250821
+Rel.58303n and 1.1.0 Build 250829 Rel.52371n. Readings and the LED switch work on the device with
+all three. The extended Wi-Fi switches
 have not been tested on the device.
 
 ## Install

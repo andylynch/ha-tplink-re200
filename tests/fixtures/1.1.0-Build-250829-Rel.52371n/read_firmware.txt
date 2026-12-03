@@ -1,0 +1,12 @@
+00000
+id 66|1,0,0
+type 0
+version 
+releaseDate 
+releaseLog 
+url 
+start 0
+status 5
+progress 0
+title 
+latestFlag 1

@@ -26,8 +26,8 @@ COMMANDS = {
 }
 
 
-def test_both_firmware_versions_are_covered():
-    assert [path.name.split("-")[0] for path in SNAPSHOTS] == ["1.0.23", "1.0.50"]
+def test_every_firmware_version_is_covered():
+    assert [path.name.split("-")[0] for path in SNAPSHOTS] == ["1.0.23", "1.0.50", "1.1.0"]
 
 
 @pytest.mark.parametrize("snapshot", SNAPSHOTS, ids=lambda path: path.name)
@@ -50,7 +50,11 @@ def test_snapshot_parses(snapshot):
     assert data.extended_ssids == {"2g": "ExampleNet_EXT", "5g": "ExampleNet_EXT"}
     assert {band: uplink.channel for band, uplink in data.uplinks.items()} == {"2g": 1, "5g": 116}
     assert all(uplink.signal > 0 for uplink in data.uplinks.values())
-    assert data.clients and all(client.online for client in data.clients.values())
+    if version == "1.1.0":
+        # Taken just after the upgrade's reboot: every client slot is empty and must be dropped.
+        assert data.clients == {}
+    else:
+        assert data.clients and all(client.online for client in data.clients.values())
 
     check = parse_firmware_block(
         (snapshot / "read_firmware.txt").read_bytes().decode(), data.device.sw_version
